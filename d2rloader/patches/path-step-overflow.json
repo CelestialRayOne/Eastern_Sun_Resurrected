@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Path step overflow fix",
+  "description": "Fixes fast missiles moving backwards. The per-frame path step (sub_1403822B0) multiplied direction x speed in 32 bits and overflowed once the speed along a map axis reached 128, flipping the step's sign. Four of the bits that were shifted off after the multiply are now shifted off before it, so the products stay 16 times smaller. The total shift is unchanged (18 bits), the step is identical when the frame factor is 1.0, and the limit moves from speed 128 to 2048.",
+  "patches": [
+    {
+      "description": "sar ecx,6 -> sar ecx,10 before both imuls; sar eax,12 -> sar eax,8 and sar ecx,12 -> sar ecx,8 after them",
+      "op": "bytes",
+      "rva": "0x382770",
+      "expected": "C1 F9 06 8B C1 0F AF 8F 92 00 00 00 0F AF 87 8E 00 00 00 C1 F8 0C C1 F9 0C",
+      "bytes": "C1 F9 0A 8B C1 0F AF 8F 92 00 00 00 0F AF 87 8E 00 00 00 C1 F8 08 C1 F9 08"
+    }
+  ]
+}
