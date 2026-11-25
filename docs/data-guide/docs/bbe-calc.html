@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <title>BBE/Calc Fields - Diablo II: Resurrected Data Guide</title>
+    <link rel="icon" type="image/x-icon" href="../media/DiabloII.ico"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+    <link rel="stylesheet" href="../style/main.css" />
+    <link rel="stylesheet" href="../style/tools.css" />
+</head>
+<body>
+    <div id="page">
+        <nav id="site-sidebar" class="sidebar">
+            <label id="site-hamburger" class="hamburger">
+                <input type="checkbox"></input>
+            </label>
+        </nav>
+
+        <div class="content">
+            <div class="page-sidebar-target">
+                <h1>BBE/Calc Fields</h1>
+                <p>
+                    Calc fields, known internally as BBE, are formulae strings that are compiled into bytecode when the data tables are loaded and then evaluated at run-time. It is a powerful tool that allows code functions to use custom inputs. All math is done with 32-bit signed integers (there are no decimals). A formula that fails to compile (unknown character, unknown identifier/function/condition, wrong number of function parameters, mismatched parentheses or ternary) is stored as "no formula" and the game asserts in debug builds. Limits: a compiled formula can be at most 1024 bytes, the operator and value stacks hold at most 64 entries, and a single name or identifier token is at most 255 characters. A formula that contains no identifiers and no functions is pre-computed at load time and stored as a single constant.
+                </p>
+                <p>
+                    What does BBE stand for? Nobody knows! Some guesses are Binary Bytecode Evaluator, Binary Big Endian, and Big Bad Evaluator.
+                </p>
+            </div>
+
+            <div id="examples" class="page-sidebar-target">
+                <h2>Examples</h2>
+                <p>
+                    For example, this BBE string is how the Zakarum enemies calculate their healing skill percent: "<code>15+5*lvl</code>". This evaluates to 15 plus 5 times the skill level.
+                </p>
+                <p>
+                    Another example, this is how Sorceress Charged Bolts calculates the amount of missiles to spawn: "<code>min(24,ln12)</code>". This takes the minumum value between 24 and the linear function of the skill's parameter 1 and 2 based on skill level.
+                </p>
+                <p>
+                    Lets get crazier, this is how Barbarian Stun calculates its damage synergy: "<code>skill('Bash'.blvl)*par8</code>". This evaluates to the current base skill level of Bash multiplied by Stun's parameter 8.
+                </p>
+                <p>
+                    It can get pretty nuts, like the HP % of Necromancer Clay Golem: "<code>(100+(par1 * (lvl - 1)))*(100+skill('Golem Mastery'.ln12) + (skill('BloodGolem'.blvl)*skill('BloodGolem'.par8)))/100-100</code>." I won't explain that one but trust that it works!
+                </p>
+            </div>
+
+            <div id="operators" class="page-sidebar-target">
+                <h2>Operators</h2>
+                <p>
+                    These common math operators are available in BBE formulae. All values are 32-bit signed integers (there are no decimals).<br>Precedence, from highest to lowest: unary negative, then ^, then * and /, then + and -, then the comparisons (&lt; &lt;= &gt; &gt;= == !=). Operators of the same level are evaluated left to right, including ^ ("<code>2^3^2</code>" is "<code>(2^3)^2</code>" = 64), and unary negative binds tighter than ^ ("<code>-2^2</code>" is 4). Use parenthesis whenever in doubt.
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Operator</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>+</td>
+                            <td>Addition</td>
+                        </tr>
+                        <tr>
+                            <td>-</td>
+                            <td>Subtraction<br>Negative (when it appears where a value is expected: at the start of the formula, after another operator, after "(" or ",")</td>
+                        </tr>
+                        <tr>
+                            <td>*</td>
+                            <td>Multiplication</td>
+                        </tr>
+                        <tr>
+                            <td>/</td>
+                            <td>Division. Integer division: the fractional part is dropped (rounds toward 0). Dividing by 0 returns 0.</td>
+                        </tr>
+                        <tr>
+                            <td>%</td>
+                            <td>Remainder (added in 3.2.0; not present in the analyzed 3.1.x build)</td>
+                        </tr>
+                        <tr>
+                            <td>^</td>
+                            <td>Power. Integer power computed by repeated multiplication; an exponent of 0 or lower always returns 1.</td>
+                        </tr>
+                        <tr>
+                            <td>( and )</td>
+                            <td>Parenthesis</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    These operators can be used as conditions. Comparisons return 1 for true and 0 for false.
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Operator</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>? and :</td>
+                            <td>Ternary. Format is as follows: <code>(condition) ? (if true) : (if false)</code>.<br>The parenthesis are required in practice: the ternary is grouped before any other operator, so "<code>lvl &gt; 1 ? 2 : 3</code>" is read as "<code>lvl &gt; (1 ? 2 : 3)</code>", "<code>1 ? 2 + 3 : 4</code>" fails to compile, and "<code>1 ? 2 : 3 + 4</code>" is read as "<code>(1 ? 2 : 3) + 4</code>". Chained ternaries group left to right, so parenthesise nested ternaries. Both the true and the false parts are always evaluated; only the result is selected.</td>
+                        </tr>
+                        <tr>
+                            <td>&lt;</td>
+                            <td>Less than</td>
+                        </tr>
+                        <tr>
+                            <td>&lt;=</td>
+                            <td>Less than or equal to</td>
+                        </tr>
+                        <tr>
+                            <td>&gt;</td>
+                            <td>Greater than</td>
+                        </tr>
+                        <tr>
+                            <td>&gt;=</td>
+                            <td>Greater than or equal to</td>
+                        </tr>
+                        <tr>
+                            <td>==</td>
+                            <td>Equal to</td>
+                        </tr>
+                        <tr>
+                            <td>!=</td>
+                            <td>Not equal to</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    In BBE, 0 is false and not-0 is true. You can get creative and use * as an "and" operator and + as an "or" operator. For example, "<code>1 * 0 * 1</code>" is always 0, so that's effectively an "and". "<code>1 + 0 + 1</code>" is always 2, so that's effectively an "or".
+                </p>
+            </div>
+
+            <div id="scopes" class="page-sidebar-target">
+                <h2>Scopes and Identifiers</h2>
+                <p>
+                    There are a few scopes of BBE functions. These scopes can have identifiers, which are text that reperesent a value. For example, "blvl" or "hpa1". A full reference of what identifiers are available to a scope can be seen in their corresponding txt file. Identifiers are matched against the 4-character code column of that file, so only the first 4 characters of an identifier are used.
+                </p>
+                <p>
+                    When writing a BBE formulae, it is important to know that file you're writing it in, as that will influence the base behavior of that formulae. For example, if I am writing a formula in <a href="../files/skills.html" target="_blank" class="reference-link">skills.txt</a>, the base scope will be a "skill" scope, meaning I can input skill identifiers without calling the "skill" function (described later).<br>Each scope also decides which unit the functions read: in the Skill scope everything uses the skill's owner; in the Missile scope "stat", "skill", "sksrc" and "miss" use the missile's owner while conditions check the missile itself (falling back to the owner where noted); in the Item scope "stat", "skill", "sksrc" and "miss" use the item's owner while conditions check the item; in the Monster scope everything uses the monster except "sksrc"; the Treasure Class scope uses the unit the treasure is generated for.
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Scope</th>
+                            <th>Identifiers</th>
+                            <th>Base Behavior</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Skill</td>
+                            <td><a href="../files/skillcalc.html" target="_blank" class="reference-link">skillcalc.txt</a></td>
+                            <td>Accepts a constant number or a skill identifier.</td>
+                        </tr>
+                        <tr>
+                            <td>Missile</td>
+                            <td><a href="../files/misscalc.html" target="_blank" class="reference-link">misscalc.txt</a></td>
+                            <td>Accepts a constant number or a missile identifier.</td>
+                        </tr>
+                        <tr>
+                            <td>Item</td>
+                            <td>No identifiers</td>
+                            <td>Accepts a constant number.</td>
+                        </tr>
+                        <tr>
+                            <td>Monster</td>
+                            <td><a href="../files/moncalc.html" target="_blank" class="reference-link">moncalc.txt</a></td>
+                            <td>Accepts a constant number or a monster identifier.</td>
+                        </tr>
+                        <tr>
+                            <td>Treasure Class</td>
+                            <td>No identifiers</td>
+                            <td>Accepts a constant number.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="functions" class="page-sidebar-target">
+                <h2>Functions</h2>
+                <p>
+                    There are a few functions available to BBE formulae.
+                </p>
+                <p>
+                    Functions might have parameters, and those parameters will be separated by either a comma ',' or a period '.'. If a comma is used, the following parameter is a normal formula: a constant (ex. '5'), an identifier (ex. 'lvl') or any expression (ex. 'min(1+5, 6+(3-1))'). If a period is used, the following parameter is a word made of letters and digits that is resolved once when the formula is loaded by the function's own handler (for example a skillcalc.txt code for "skill", or "base"/"mod"/"accr" for "stat"), so it always behaves as a constant. Names of skills, missiles, stats and conditions must be written inside single quotes ('Bash'). Function names are not case sensitive, the function name must be directly followed by '(', and each function must be given exactly the number of parameters shown in the "Usage" section, otherwise the formula fails to load. It is best practice to always use the syntax in the "Usage" section below.
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Function</th>
+                            <th>Usage</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>min</td>
+                            <td><code>min(a,b)</code></td>
+                            <td>Gets the minimum between two inputs.</td>
+                        </tr>
+                        <tr>
+                            <td>max</td>
+                            <td><code>max(a,b)</code></td>
+                            <td>Gets the maximum between two inputs.</td>
+                        </tr>
+                        <tr>
+                            <td>rand</td>
+                            <td><code>rand(a,b)</code></td>
+                            <td>Gets a random value between two inputs, including both a and b. If b is less than or equal to a, then a is returned. Uses the random seed of the scope's main unit.</td>
+                        </tr>
+                        <tr>
+                            <td>skill</td>
+                            <td><code>skill('Skill Name'.identifier)</code></td>
+                            <td>Gets an identifier (from skillcalc.txt) for a skill based on the unit's level in that skill, including bonus levels. If the unit does not have the skill, the level is 0. 'Skill Name' is the skills.skill value. In the Missile and Item scopes the unit is the owner of the missile/item.</td>
+                        </tr>
+                        <tr>
+                            <td>miss</td>
+                            <td><code>miss('Missile Name'.identifier)</code></td>
+                            <td>Gets an identifier (from misscalc.txt) for a missile. The level used is the scope's level: the skill level in the Skill scope, the missile's level in the Missile scope, the unit's character level in the Monster and Treasure Class scopes, and 0 in the Item scope.</td>
+                        </tr>
+                        <tr>
+                            <td>stat</td>
+                            <td><code>stat('Stat Name'.parameter)</code></td>
+                            <td>Gets the stat value on the unit. In the Item and Missile scopes the unit is the owner of the item/missile. Valid parameters are:<br>"accr": The accrued value between all sources.<br>"base": The base value (the unit's own value without items, skills and other modifiers).<br>"mod": Same as "accr". The intention here might have been the modified value from the base.<br>Special case: stat('tohit'...) always returns the unit's total attack rating (tohit + (dexterity - 7) * 5, plus the class's charstats.ToHitFactor for players), whichever parameter is used.<br>The stat name is the ItemStatCost.Stat value.</td>
+                        </tr>
+                        <tr>
+                            <td>sklvl</td>
+                            <td><code>sklvl('Skill Name'.identifierToGetLevel.identifier)</code></td>
+                            <td>Gets an identifier for a skill at a specified level. In the Skill and Missile scopes the specified level must be an identifier of the base BBE scope (ex. sklvl('Bash'.lvl.lvl)). In the Item, Monster and Treasure Class scopes the level is a number instead (ex. sklvl('Bash'.5.lvl)).</td>
+                        </tr>
+                        <tr>
+                            <td>sksrc</td>
+                            <td><code>sksrc('Skill Name'.identifier)</code></td>
+                            <td>Gets an identifier for a skill based on the source unit's level in that skill. The source unit is the same unit used for the "skill" function for skill, missile, item, and treasure class scope BBEs. For monster scope BBEs it is a unit that is passed in by the caller, usually the caster of a skill.</td>
+                        </tr>
+                        <tr>
+                            <td>cond</td>
+                            <td><code>cond('Condition Name', parameter(optional))</code></td>
+                            <td>Evaluates a condition, returning either 0 for false or 1 for true. See Conditions. The parameter is required for the conditions that list parameters and must be omitted for the others (Desecrated). Condition names and parameters are not case sensitive.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="conditions" class="page-sidebar-target">
+                <h2>Conditions</h2>
+                <p>
+                    As mentioned earlier, one of the functions available is the Condition, or "cond", function. Conditions, like Identifiers, are strings that tie to code. Unlike Identifiers, these always return either 0 for false or 1 for true and may be called from anywhere.
+                </p>
+                <p>
+                    The list of available conditions is as follows:
+                </p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Condition</th>
+                            <th>Usage</th>
+                            <th>Description</th>
+                            <th>Parameters</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>IsType</td>
+                            <td><code>cond('IsType', param)</code></td>
+                            <td>Check if a unit is a certain type. The unit checked is the main one for the scope.</td>
+                            <td>
+                                <ul>
+                                    <li><code>player</code> - Unit is a player.</li>
+                                    <li><code>monster</code> - Unit is a monster.</li>
+                                    <li><code>object</code> - Unit is an object.</li>
+                                    <li><code>missile</code> - Unit is a missile.</li>
+                                    <li><code>item</code> - Unit is an item.</li>
+                                    <li><code>roomtile</code> - Unit is a roomtile.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>IsClass</td>
+                            <td><code>cond('IsClass', param)</code></td>
+                            <td>Check if a unit is a certain class. The unit checked is the main one for the scope. The parameter is converted to a row index when the formula is loaded, searching in this order: player class code (ex. ama), monster data name (ex. skeleton1), missile data name (ex. arrow), item code (ex. hax). Only the row index is compared with the unit's class, the unit type is not checked: combine with cond('IsType', ...) when needed (for example cond('IsClass', ama) is also true for the monster in row 0 of monstats.txt).</td>
+                            <td>
+                                <ul>
+                                    <li>Player class code (ex. <code>ama</code>)</li>
+                                    <li>Monster data name (ex. <code>skeleton1</code>)</li>
+                                    <li>Missile data name (ex. <code>arrow</code>)</li>
+                                    <li>Item code (ex. <code>hax</code>)</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Desecrated</td>
+                            <td><code>cond('Desecrated')</code></td>
+                            <td>Check if a unit is a considered desecrated (aka terrorized). If the unit is a monster, check if it is desecrated. If the unit is a player, check if it is inside a desecrated level. If the main unit of the scope is a missile or item, we check its source unit instead.</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Difficulty</td>
+                            <td><code>cond('Difficulty', param)</code></td>
+                            <td>Check if the game is set to a specific difficulty level. If the main unit of the scope is a missile or item, we check its source unit (owner) instead.</td>
+                            <td>
+                                <ul>
+                                    <li><code>normal</code> - Game is on Normal difficulty.</li>
+                                    <li><code>nightmare</code> - Game is on Nightmare difficulty.</li>
+                                    <li><code>hell</code> - Game is on Hell difficulty.</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>MonsterTestElite</td>
+                            <td><code>cond('MonsterTestElite', param)</code></td>
+                            <td>Check if a unit is a certain monster elite type. If the main unit of the scope is a missile or item, we check its source unit instead. If the unit is not a monster (for example a player), return false.<br>unique - Monster is a unique.<br>champion - Monster is a champion.<br>super - Monster is a super unique.<br>minion - Monster is a minion.<br>herald - Monster is a herald (special desecrated zones monster).<br>heraldminion - Monster is a minion of a herald.</td>
+                            <td>
+                                <ul>
+                                    <li><code>unique</code> - Monster is a unique.</li>
+                                    <li><code>champion</code> - Monster is a champion.</li>
+                                    <li><code>super</code> - Monster is a super unique.</li>
+                                    <li><code>minion</code> - Monster is a minion.</li>
+                                    <li><code>herald</code> - Monster is a herald (special desecrated zones monster).</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>ItemIsType</td>
+                            <td><code>cond('ItemIsType', param)</code></td>
+                            <td>Check if an item is a certain item type. The unit checked must be an item. Only the item's own type (weapons.type / armor.type / misc.type) is compared; parent types from ItemTypes.Equiv1 and ItemTypes.Equiv2 do not match (ex. a Cap matches 'helm' but not 'armo').</td>
+                            <td>Item type code (ex. <code>shie</code>)</td>
+                        </tr>
+                        <tr>
+                            <td>ItemIsModType</td>
+                            <td><code>cond('ItemIsModType', param)</code></td>
+                            <td>Check if an item is a certain mod type. The unit checked must be an item.</td>
+                            <td>
+                                <ul>
+                                    <li><code>unique</code> - Item is a unique.</li>
+                                    <li><code>set</code> - Item is a set.</li>
+                                    <li><code>rare</code> - Item is rare.</li>
+                                    <li><code>magic</code> - Item is magic.</li>
+                                    <li><code>crafted</code> - Item is crafted.</li>
+                                    <li><code>lowquality</code> - Item is low quality (ex. Cracked, Crude, Damaged, Low Quality).</li>
+                                    <li><code>normal</code> - Item is normal quality.</li>
+                                    <li><code>hiquality</code> - Item is high quality (ex. Superior).</li>
+                                    <li><code>tempered</code> - Item is tempered (unused crafting mechanism).</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>MonsterHasMod</td>
+                            <td><code>cond('MonsterHasMod', param)</code></td>
+                            <td>Check if a monster has a specific unique mod.</td>
+                            <td>Reference to a <a href="../files/monumod.html#uniquemod" target="_blank" class="reference-link">monumod#uniquemod</a> (ex. <code>aura</code>)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="tools" class="page-sidebar-target">
+                <h2>Tools</h2>
+                <p>
+                    Tools to help with common calc things.
+                </p>
+
+                <div id="tools-linear" class="page-sidebar-target">
+                    <h3>Linear Function</h3>
+                    <p>
+                        Linear returns as X progresses. Commonly is an identifier in specific scopes. For example, skill scope calcs have <code>ln12</code> as an identifier. Missile scope calcs have <code>sl12</code>.
+                        <div class="linear-calc-tool flex-column" data-xmin="1" data-xmax="60" data-numinputs="2"></div>
+                    </p>
+                </div>
+
+                <div id="tools-diminishing" class="page-sidebar-target">
+                    <h4>Diminishing Function</h4>
+                    <p>
+                        Diminishing returns as X progresses. Commonly is an identifier in specific scopes. For example, skill scope calcs have <code>dm12</code> as an identifier. Missile scope calcs have <code>sd12</code>.
+                        <div class="diminishing-calc-tool flex-column" data-xmin="1" data-xmax="60" data-numinputs="2"></div>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <nav id="page-sidebar" class="sidebar">
+            <label id="page-hamburger" class="hamburger">
+                <input type="checkbox"></input>
+            </label>
+            <ul>
+                <li><a href="">BBE/Calc Fields</a></li>
+                <li><a href="#examples">Examples</a></li>
+                <li><a href="#operators">Operators</a></li>
+                <li><a href="#scopes">Scopes and Identifiers</a></li>
+                <li><a href="#functions">Functions</a></li>
+                <li><a href="#conditions">Conditions</a></li>
+                <li><a href="#tools">Tools</a></li>
+                <ul>
+                    <li><a href="#tools-linear">Linear</a></li>
+                    <li><a href="#tools-diminishing">Diminishing</a></li>
+                </ul>
+            </ul>
+        </nav>
+    </div>
+
+    <script src="../data/siteIndex.js"></script>
+    <script src="../data/search.js"></script>
+    <script src="../script/tools.js"></script>
+    <script src="../script/siteSidebar.js"></script>
+    <script>
+        generateTools();
+        populateSiteSidebar("..", siteIndex);
+        fixupPageSidebar();
+    </script>
+
+    <footer>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <title>Item Ratio Calculations - Diablo II: Resurrected Data Guide</title>
+    <link rel="icon" type="image/x-icon" href="../media/DiabloII.ico"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+    <link rel="stylesheet" href="../style/main.css" />
+</head>
+<body>
+    <div id="page">
+        <nav id="site-sidebar" class="sidebar">
+            <label id="site-hamburger" class="hamburger">
+                <input type="checkbox"></input>
+            </label>
+        </nav>
+
+        <div class="content">
+            <div class="page-sidebar-target">
+                <h1>Item Ratio Calculations</h1>
+                <p>
+                    Item Quality is determined by first calculating the roll chance for a specific Quality. Then the game will attempt a random roll for that Item Quality. If that roll fails, then the game will calculate for the next lower Item Quality. The order of Item Quality calculations is the following: Unique > Set > Rare > Magic > High Quality (Superior) > Normal > Low Quality<br>Before any of this, items whose item type is always normal (ItemTypes.Normal) are always Normal quality, and items flagged as always unique (or quest items of an always-magic item type) are always Unique. Rare is only rolled if the item type allows rare items (ItemTypes.Rare). If the item type is always magic (ItemTypes.Magic) and Unique, Set and Rare failed, the item becomes Magic without rolling. If High Quality fails, the Normal roll decides the rest: success gives Normal quality, failure gives Low Quality.
+                </p>
+                <p>
+                    The following information details how the game uses the Data Fields in its calculations.
+                </p>
+            </div>
+
+            <div id="step-1" class="page-sidebar-target">
+                <h2>Step 1: Calculate the Base Probability</h2>
+                <p>
+                    The first part of the calculations is to obtain the base probability for rolling the item quality with the following formula:
+                </p>
+                <p>
+                    <code>Probability = ( Quality - ( mlvl - ilvl ) / Divisor ) * 128</code>
+                </p>
+                <p>
+                    This probability value is a ratio divisor, meaning that there is a 1 in probability chance of the game choosing that Item Quality, so the lower the probability value, then the better the chance the item will successfully roll that Item Quality. The multiplication with 128 is for decreasing rounding errors.
+                    The <b>Quality</b> value is the <a href="../files/itemratio.html#Rarity" target="_blank" class="reference-link">itemratio#Rarity</a> Data Field.
+                    The <b>mlvl</b> value is the level of the item being created (the item level). For monster drops this depends on the Monster Level, which depends on the current area level and game difficulty (this can also be the level for the chest drop).
+                    The <b>ilvl</b> value is the Base Item Level (See <a href="../files/armor.html#level" target="_blank" class="reference-link">armor#level</a>, <a href="../files/weapons.html#level" target="_blank" class="reference-link">weapons#level</a>, <a href="../files/misc.html#level" target="_blank" class="reference-link">misc#level</a>). <a href="../files/UniqueItems.html#lvl" target="_blank" class="reference-link">UniqueItems#lvl</a> and <a href="../files/SetItems.html#lvl" target="_blank" class="reference-link">SetItems#lvl</a> are not used here (the unique or set item has not been chosen yet at this point).
+                    The Divisor value is the <a href="../files/itemratio.html#Divisor" target="_blank" class="reference-link">itemratio#Divisor</a> Data Field.
+                    The division is an integer division (fractions are dropped) and Divisor must not be 0. If the final Probability ends up 0 or less, that Item Quality is chosen automatically.
+                </p>
+            </div>
+
+            <div id="step-2" class="page-sidebar-target">
+                <h2>Step 2: Calculate Magic Find</h2>
+                <p>
+                    The game will then obtain the magic find bonus (the item_magicbonus stat, from any source) of the unit that caused the drop, adding the magic find of that unit's owner when the unit is a monster with an owner (such as a mercenary). If the current calculation is for Unique/Set/Rare Quality items and the magic find bonus is greater than 10%, then the magic find will be modified with diminishing returns:
+                </p>
+                <p>
+                    <code>MagicFind = 100 + MF * dim / (MF + dim)</code>
+                </p>
+                <p>
+                    The MF value is the magic find bonus percentage (See the "item_magicbonus" entry in <a href="../files/ItemStatCost.html" target="_blank" class="reference-link">ItemStatCost</a>); it does not include the baseline 100. The dim value is a special modifier for adding diminishing returns to the magic find bonus, which differs based on the Item Quality being calculated (Unique = 250, Set = 500, Rare = 600). With a bonus of 10% or less, or for Magic quality, MagicFind = 100 + MF.<br>If the magic find bonus is -100% or lower, then the Unique, Set, Rare and Magic calculations are skipped and the game goes directly to High Quality.
+                </p>
+                <p>
+                    After calculating the proper magic find value, the probability value is modified with the following formula:
+                </p>
+                <p>
+                    <code>Probability = Probability * 100 / MagicFind</code>
+                </p>
+                <p>
+                    This will reduce the Probability value, giving the Item Quality a higher chance to be successfully rolled.
+                </p>
+            </div>
+
+            <div id="step-3" class="page-sidebar-target">
+                <h2>Step 3: Calculate Probability with Treasure Class</h2>
+                <p>
+                    After calculating the baseline probability with the magic find bonus, the game will then compare this value with the minimum value for the Item Quality to cap it from reducing any further (See <a href="../files/itemratio.html#Min" target="_blank" class="reference-link">itemratio#Min</a> Data Fields): if the probability is less than or equal to Min, Min is used. High Quality (Superior) and Normal Quality do not have a minimum value.
+                </p>
+                <p>
+                    The game will then modify the probability with the value from the related Treasure Class (only for Unique, Set, Rare and Magic):
+                </p>
+                <p>
+                    <code>Probability = Probability - Probability * TreasureClass / 1024</code>
+                </p>
+                <p>
+                    The TreasureClass value is a modifier for this Item Quality based on the Treasure Class being used (See the <a href="../files/TreasureClassEx.html#Rarity" target="_blank" class="reference-link">TreasureClassEx#Rarity</a> Data Field)
+                </p>
+            </div>
+
+            <div id="step-4" class="page-sidebar-target">
+                <h2>Step 4: Roll for the Item Quality</h2>
+                <p>
+                    Finally, after calculating the overall value of the probability for the Item Quality, the game will then pick a random number from 0 to (probability - 1). If that random value is less than 128, then the item has successfully rolled that specific Item Quality (a chance of 128 / probability). If the probability is 0 or less, the Item Quality is chosen without rolling. Otherwise, the calculations will move on to checking for the next lower Item Quality. If the Normal check fails, the item becomes Low Quality.
+                </p>
+            </div>
+        </div>
+
+        <nav id="page-sidebar" class="sidebar">
+            <label id="page-hamburger" class="hamburger">
+                <input type="checkbox"></input>
+            </label>
+            <ul>
+                <li><a href="">Item Ratio Calculations</a></li>
+                <li><a href="#step-1">Step 1</a></li>
+                <li><a href="#step-2">Step 2</a></li>
+                <li><a href="#step-3">Step 3</a></li>
+                <li><a href="#step-4">Step 4</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <script src="../data/siteIndex.js"></script>
+    <script src="../data/search.js"></script>
+    <script src="../script/siteSidebar.js"></script>
+    <script>
+        populateSiteSidebar("..", siteIndex);
+        fixupPageSidebar();
+    </script>
+
+    <footer>
+    </footer>
+</body>
+</html>
