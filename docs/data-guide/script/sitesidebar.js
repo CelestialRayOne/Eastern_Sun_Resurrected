@@ -11,7 +11,7 @@ function closeResponsiveSidebar() {
 
 function populateSidebarRecursive(index, pathToHomeDirectory, ul) {
     const li = document.createElement("li");
-    const indexPath = pathToHomeDirectory + (index.path ? index.path : "");
+    const indexPath = pathToHomeDirectory + (index.path ? index.path.toLowerCase() : "");
     const isLink =  indexPath.lastIndexOf(".html") != "-1";
 
     // Text and links
@@ -112,7 +112,7 @@ function generateSearchResults(inputSearch, ulSearchResults, pathToHomeDirectory
 
         const searchLink = document.createElement("a");
         searchLink.innerHTML = result.name;
-        searchLink.href = pathToHomeDirectory + result.path;
+        searchLink.href = pathToHomeDirectory + result.path.replace(/^[^#]*/, (p) => p.toLowerCase());
         searchLink.addEventListener("click", (e) => {
             inputSearch.value = "";
             inputSearch.dispatchEvent(new KeyboardEvent('keyup', {}));

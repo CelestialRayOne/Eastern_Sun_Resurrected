@@ -5,11 +5,11 @@ function makeReferenceLinkHtml(page, element, pathToHtml="") {
     let text = "";
 
     if (page && element) {
-        link = `${page}.html#${element}`;
+        link = `${page.toLowerCase()}.html#${element}`;
         text = `${page}#${element}`;
     }
     else if (page) {
-        link = `${page}.html`;
+        link = `${page.toLowerCase()}.html`;
         text = page;
     }
     else if (element) {

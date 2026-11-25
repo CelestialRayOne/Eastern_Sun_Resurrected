@@ -2,7 +2,7 @@
 <html lang=en>
 <head>
     <title>Item Ratio Calculations - Diablo II: Resurrected Data Guide</title>
-    <link rel="icon" type="image/x-icon" href="../media/DiabloII.ico"/>
+    <link rel="icon" type="image/x-icon" href="../media/diabloii.ico"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
     <link rel="stylesheet" href="../style/main.css" />
 </head>
@@ -37,7 +37,7 @@
                     This probability value is a ratio divisor, meaning that there is a 1 in probability chance of the game choosing that Item Quality, so the lower the probability value, then the better the chance the item will successfully roll that Item Quality. The multiplication with 128 is for decreasing rounding errors.
                     The <b>Quality</b> value is the <a href="../files/itemratio.html#Rarity" target="_blank" class="reference-link">itemratio#Rarity</a> Data Field.
                     The <b>mlvl</b> value is the level of the item being created (the item level). For monster drops this depends on the Monster Level, which depends on the current area level and game difficulty (this can also be the level for the chest drop).
-                    The <b>ilvl</b> value is the Base Item Level (See <a href="../files/armor.html#level" target="_blank" class="reference-link">armor#level</a>, <a href="../files/weapons.html#level" target="_blank" class="reference-link">weapons#level</a>, <a href="../files/misc.html#level" target="_blank" class="reference-link">misc#level</a>). <a href="../files/UniqueItems.html#lvl" target="_blank" class="reference-link">UniqueItems#lvl</a> and <a href="../files/SetItems.html#lvl" target="_blank" class="reference-link">SetItems#lvl</a> are not used here (the unique or set item has not been chosen yet at this point).
+                    The <b>ilvl</b> value is the Base Item Level (See <a href="../files/armor.html#level" target="_blank" class="reference-link">armor#level</a>, <a href="../files/weapons.html#level" target="_blank" class="reference-link">weapons#level</a>, <a href="../files/misc.html#level" target="_blank" class="reference-link">misc#level</a>). <a href="../files/uniqueitems.html#lvl" target="_blank" class="reference-link">UniqueItems#lvl</a> and <a href="../files/setitems.html#lvl" target="_blank" class="reference-link">SetItems#lvl</a> are not used here (the unique or set item has not been chosen yet at this point).
                     The Divisor value is the <a href="../files/itemratio.html#Divisor" target="_blank" class="reference-link">itemratio#Divisor</a> Data Field.
                     The division is an integer division (fractions are dropped) and Divisor must not be 0. If the final Probability ends up 0 or less, that Item Quality is chosen automatically.
                 </p>
@@ -52,7 +52,7 @@
                     <code>MagicFind = 100 + MF * dim / (MF + dim)</code>
                 </p>
                 <p>
-                    The MF value is the magic find bonus percentage (See the "item_magicbonus" entry in <a href="../files/ItemStatCost.html" target="_blank" class="reference-link">ItemStatCost</a>); it does not include the baseline 100. The dim value is a special modifier for adding diminishing returns to the magic find bonus, which differs based on the Item Quality being calculated (Unique = 250, Set = 500, Rare = 600). With a bonus of 10% or less, or for Magic quality, MagicFind = 100 + MF.<br>If the magic find bonus is -100% or lower, then the Unique, Set, Rare and Magic calculations are skipped and the game goes directly to High Quality.
+                    The MF value is the magic find bonus percentage (See the "item_magicbonus" entry in <a href="../files/itemstatcost.html" target="_blank" class="reference-link">ItemStatCost</a>); it does not include the baseline 100. The dim value is a special modifier for adding diminishing returns to the magic find bonus, which differs based on the Item Quality being calculated (Unique = 250, Set = 500, Rare = 600). With a bonus of 10% or less, or for Magic quality, MagicFind = 100 + MF.<br>If the magic find bonus is -100% or lower, then the Unique, Set, Rare and Magic calculations are skipped and the game goes directly to High Quality.
                 </p>
                 <p>
                     After calculating the proper magic find value, the probability value is modified with the following formula:
@@ -77,7 +77,7 @@
                     <code>Probability = Probability - Probability * TreasureClass / 1024</code>
                 </p>
                 <p>
-                    The TreasureClass value is a modifier for this Item Quality based on the Treasure Class being used (See the <a href="../files/TreasureClassEx.html#Rarity" target="_blank" class="reference-link">TreasureClassEx#Rarity</a> Data Field)
+                    The TreasureClass value is a modifier for this Item Quality based on the Treasure Class being used (See the <a href="../files/treasureclassex.html#Rarity" target="_blank" class="reference-link">TreasureClassEx#Rarity</a> Data Field)
                 </p>
             </div>
 
@@ -103,9 +103,9 @@
         </nav>
     </div>
 
-    <script src="../data/siteIndex.js"></script>
+    <script src="../data/siteindex.js"></script>
     <script src="../data/search.js"></script>
-    <script src="../script/siteSidebar.js"></script>
+    <script src="../script/sitesidebar.js"></script>
     <script>
         populateSiteSidebar("..", siteIndex);
         fixupPageSidebar();
