@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Self-resurrect targetable",
+  "description": "Monsters reviving with Self-resurrect (srvstfunc 61) stay targetable and attackable from the first frame of the rise. srvstfunc 61 revives the monster (life, targetable, can be attacked, valid target) and then cleared those three flags again; this removes the clearing. Only skills.txt rows with srvstfunc 61 are affected (in ESR: Self-resurrect only).",
+  "patches": [
+    {
+      "description": "srvstfunc 61 (sub_140587DA0): remove the three calls that clear unit flags 0x2 (targetable), 0x4 (can be attacked) and 0x8 (valid target) right after the revive set them.",
+      "op": "nop",
+      "rva": "0x587DD5",
+      "expected": "33 D2 48 8B CB E8 41 70 DC FF 33 D2 48 8B CB E8 27 5D DC FF 33 D2 48 8B CB E8 AD 67 DC FF",
+      "size": 30
+    }
+  ]
+}

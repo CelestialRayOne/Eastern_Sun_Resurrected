@@ -1,0 +1,41 @@
+# celestialrayone.engine-improvements
+#
+# Engine Improvements
+#   Engine fixes bundled in one plugin. Each fix has its own switch below.
+#
+# Changes are read when the plugin loads. Restart the game after editing.
+# Built for D2RLoader 1.3.1 (Diablo II: Resurrected 3.3). On any other build
+# the byte checks fail, the fix stays off and the game runs stock.
+# The console command "engineimprovements" shows what is installed and
+# counters.
+
+# Master switch. false turns every fix in this plugin off.
+enabled = true
+
+# -----------------------------------------------------------------------------
+# state_stat_resync: re-applied state stats reach the client
+#
+#   When a skill or missile function puts a state on a unit that already has
+#   it, the game rewrites the state's skills.txt aurastat1-6 values in place.
+#   Clients only hear about a state when it turns on or off, unless that
+#   function re-sends it itself, and many do not (missiles.txt pSrvHitFunc 21
+#   among them). Anything that changes those values between applications (a
+#   stacking counter, a calc that reads the target's stats, rand) is then
+#   right on the server but stuck on the client: the character sheet, the
+#   monster display and everything else client-side keep the first
+#   application's numbers until the state ends.
+#
+#   With this on, a re-application that changes any of those stats re-sends
+#   the state to clients, the way the game already does for auras and for
+#   the functions that re-send.
+#
+#   Only stats whose itemstatcost.txt Send Bits is above 0 count, because a
+#   stat with Send Bits 0 never reaches the client. Values are clamped to the
+#   Send Bits range on the way out, so a stat needs enough Send Bits for its
+#   whole range (a signed stat with 8 bits stops at -128 and 127).
+#   Each re-send makes the client re-apply the state, so its overlays replay.
+state_stat_resync = true
+
+# One plugin log line per re-send: unit, state, skill and the first stat that
+# changed. For testing; it is noisy in combat.
+debug_log = false

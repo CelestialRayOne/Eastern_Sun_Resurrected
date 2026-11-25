@@ -67,6 +67,34 @@ blend_end_ratio = 100.0
 # 100 turns it off: the tails approach 100% but never reach it.
 snap_to_100_at = 99.5
 
+[defense_curve]
+
+# Used instead of [curve] whenever a monster attacks a player, a hireling or
+# a summon, and for Average chance to hit you. Players, hirelings and
+# summons attacking anything keep [curve].
+#
+#   100 * r^steepness / (r^steepness + pivot_ratio^steepness)
+#
+# The formula [curve] uses below its pivot, used for every ratio, with no
+# tail. With steepness 1 or lower every point of defense is worth a little
+# less than the one before it: the first points of defense matter most, and
+# high defense never becomes overwhelming. Steepness 1 is the vanilla shape,
+# lower values flatten the high end further, above 1 the curve turns
+# S-shaped again.
+#
+# The default curve, as whole percents before min_chance and max_chance:
+#   your defense, % of the monster's attack rating
+#             5%  10%  20%  33%  50% 100% 200% 400% 1000%
+#   chance    73   62   50   40   33   23   15    9     5
+
+# Ratio where the chance is 50%. Greater than 0. 5 means monsters hit half
+# the time when your defense is a fifth of their attack rating.
+pivot_ratio = 5.0
+
+# How quickly the chance falls as defense rises. Greater than 0.
+# 1 or lower gives every point of defense less value than the one before.
+steepness = 0.75
+
 [chance]
 
 # Limits for the final chance, whole percents from 0 to 100.

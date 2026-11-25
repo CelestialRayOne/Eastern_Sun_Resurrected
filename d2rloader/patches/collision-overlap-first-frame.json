@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "CollisionOverlap from the first frame",
+  "description": "missiles.txt CollisionOverlap=1 makes a missile hit a unit standing on the missile's own subtile. Stock D2R only runs that check after the missile has moved, so a missile created on top of a unit never hits it (the Thunderclaws bolt created on the struck monster). This removes that wait. Only rows with CollisionOverlap=1 are affected; use it on rows that also have LastCollide=1 or CollideKill=1.",
+  "patches": [
+    {
+      "description": "Missile overlap check: drop the 'moved during the last update' requirement so it also runs on the missile's first frame.",
+      "op": "nop",
+      "rva": "0x466198",
+      "expected": "0F 84 67 01 00 00",
+      "size": 6
+    }
+  ]
+}

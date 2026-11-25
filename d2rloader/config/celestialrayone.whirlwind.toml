@@ -320,3 +320,45 @@ min_rate = 15
 # Whirlwind hits that count as one attack. 1 raises pierce_idx on every hit.
 # Default: 3
 hits_per_attack = 3
+
+
+[whirlwind_damage_conversion]
+
+# Converts part of every Whirlwind strike's physical damage into the skill's
+# element, the way Bash, Berserk, Charge, Zeal and the other converting skills
+# do it with calc4. Whirlwind has no conversion of its own; this part adds the
+# same one, reading the calc column set below instead of calc4. In the
+# Whirlwind row of skills.txt:
+#   EType  the element the damage turns into. Blank: no conversion.
+#   calc   the percent of the physical damage converted, worked out on every
+#          strike that lands. Blank, 0 or below: no conversion.
+#
+# What gets converted is the strike's physical damage as the game finished it:
+# weapon damage with all enhanced damage (the skill's calc1 included), after
+# deadly strike and critical strike doubled it. It is converted before
+# resistances, so the target resists it with that element's resistance and
+# that element's pierce applies. As with every converting skill:
+#   - elemental mastery does not apply to the converted part
+#   - life and mana leech only count the physical part that is left, unless
+#     the row's HitFlags include 64 (then fire, lightning, magic and cold
+#     damage count too)
+#   - above 100, the element gets more than the physical damage taken away
+#   - fire, ltng, mag: added as is. cold: added as cold, with at least 2
+#     seconds of chill. frze: added as cold, with at least 2 seconds of
+#     freeze. burn: added as fire, with at least 2 seconds of burning. pois:
+#     one eighth of it per frame for at least 2 seconds (the Converted Poison
+#     plugin sets that length to the skill's ELen). rand: fire, ltng, mag, cold
+#     or pois, picked on every strike. life, mana, stam, stun: the converted
+#     part is lost.
+# EType also does what it does on any skill: the row's EMin/EMax deal that
+# element, and "+X to <element> Skills" raise the skill's level.
+# Works for every unit whose skill uses Whirlwind's server do-function
+# (srvdofunc 76), players and monsters, both hands when dual wielding.
+# Site: RVA 00569391 (server).
+# Default: true
+enabled = true
+
+# The skills.txt calc column that holds the percent: 1 to 10 for calc1 to
+# calc10. Values outside 1 to 10 count as the nearest one.
+# Default: 5
+calc = 5

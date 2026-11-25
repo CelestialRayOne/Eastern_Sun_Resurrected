@@ -1,0 +1,84 @@
+# Energy Shield After Resistances
+#
+# 1. Energy Shield takes its share of a hit last, like life: from the
+#    damage that is left after Damage Reduced, Magic Damage Reduced,
+#    resistances and absorb, instead of from the raw hit.
+# 2. Skills listed in toggle_skills can be cast again to turn them off,
+#    the way a druid form is reverted.
+# 3. While a player has damage_over_time_stat and an Energy Shield is up,
+#    poison, bleed and Open Wounds damage goes to mana instead of life.
+#
+# Part 1 needs this skills.txt change, Energy Shield row:
+# - auraevent1 = absorbresisteddamage (was absorbdamage)
+# - auraeventfunc1 = 24 (unchanged)
+#
+# Order of a hit with the change:
+# 1. difficultylevels.txt who-hits-whom damage percent
+# 2. absorbdamage: Bone Armor, Cyclone Armor, auraeventfunc 40, procs
+# 3. chill, freeze, poison and burn length modifiers
+# 4. each damage type: Damage Reduced or Magic Damage Reduced, resistance,
+#    % absorb, flat absorb
+# 5. the hit's life damage is added up
+# 6. absorbresisteddamage: Energy Shield takes its share here
+# 7. life is lowered by what is left
+#
+# What Energy Shield does is unchanged:
+# - calc1 is the percent it takes, calc2 the mana paid per point taken,
+#   in 16ths (16 = 1 mana per point, 32 = 2). Both are worked out on every
+#   hit, with the Energy Shield level from when it was cast.
+# - It takes from physical, fire, lightning, cold and magic damage and,
+#   when a monster hits, its life, mana and stamina drain. Never poison
+#   (part 3 adds it).
+# - Each type is limited by what the remaining mana can pay for.
+# - The overlay and the removal at 0 mana work as before.
+#
+# What part 1 adds: the game adds up the hit's life damage before
+# absorbresisteddamage, and Energy Shield only lowers the damage types it
+# takes from. The plugin lowers the hit's life damage by the same amount,
+# so the part mana paid for no longer reaches life.
+# - Every skills.txt row that uses auraeventfunc 24 on
+#   absorbresisteddamage gets this. A row that keeps auraeventfunc 24 on
+#   absorbdamage is left exactly as the game does it.
+# - With enabled = false, keep the Energy Shield row on absorbdamage:
+#   on absorbresisteddamage without this plugin, Energy Shield drains
+#   mana without lowering the damage to life.
+#
+# Console command: energyshield (state and counters).
+
+[energy_shield_after_resistances]
+
+# Master switch for all three parts.
+enabled = true
+
+# Skills a player turns off by casting them again while they are on.
+# - Names are the skills.txt "skill" column, in quotes, comma separated.
+# - Only srvdofunc 23 skills that are cast once. Never list an aura or a
+#   periodic skill: the game re-casts those on a timer, so they would
+#   switch themselves off.
+# - Turning a skill off costs no mana and starts no delay, the same as
+#   reverting a druid form.
+# - Only the state this same skill put on the player is turned off. The
+#   same state from another skill or an item is left alone, and that cast
+#   works as usual.
+# - Chance-to-cast procs never turn anything off.
+# - [] turns the toggle off.
+toggle_skills = ["Energy Shield"]
+
+# Part 3: the itemstatcost.txt row id of the stat that sends a player's
+# poison, bleed and Open Wounds damage to mana while an Energy Shield is up.
+# - Works while the player has the stat above 0 and an Energy Shield is up.
+#   Without an Energy Shield, that damage hits life as usual.
+# - Mana pays the way Energy Shield pays for any damage: calc1 is the
+#   percent taken, calc2 the mana per point, from the Energy Shield that is
+#   up. What mana cannot pay hits life.
+# - Covers poison on the hit and every frame of poison, bleed and Open
+#   Wounds after it. Players only. No Energy Shield overlay for it.
+# - The hit part needs Energy Shield on absorbresisteddamage.
+# - -1 turns part 3 off.
+damage_over_time_stat = 1084
+
+# The states.txt "state" names whose negative hpregen counts as damage over
+# time. poison is poison, openwounds is Open Wounds and Bleed (the Bleed
+# plugin's state_id, 62 by default). If Bleed gets its own state, add its
+# name here.
+damage_over_time_states = ["poison", "openwounds"]
