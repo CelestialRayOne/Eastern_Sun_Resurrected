@@ -16,6 +16,23 @@ aura_enchanted_selection = "3.1"
 # "3.2" converted Cursed demons use MonUMod row 35: 5% chance to cast Amplify Damage.
 bind_demon_curse_selection = "3.1"
 
+
+# Set the most gold that each shared stash tab can hold while this mod is active.
+# Valid values are 1 to 2147483647. The standard game uses 2500000.
+# shared_stash_gold_per_tab = 2500000
+
+# Let a percent stat on an item count when the item itself has no base value of its target stat.
+# true applies to ItemStatCost stats with op 1, and to stats with op 13 that change
+# physical damage (min, max, secondary, and throw damage). false uses the standard game rule.
+# item_percent_stat_fix = true
+
+# Set the most sockets Larzuk can add to a Magic item. Valid values are 1 through 4.
+# The item can still have a lower limit. Larzuk rolls from 1 through the effective limit.
+# larzuk_magic_socket_cap = 2
+
+# Keep the D2R 3.4 regeneration timing for poison, burn, and other damage to monsters.
+# Set false to restore the timing before D2RLoader 1.4.0. Requires restarting D2RLoader.
+# retail_34_regeneration = true
 [d2rcore.automap]
 # Show the current area name on the automap.
 show_area_name = true
@@ -56,6 +73,13 @@ display_item_levels = false
 # Show the highest number of sockets each item can have.
 # maximum_sockets = true
 
+
+# Place monster drops on nearby walkable ground when the death tile is blocked.
+# Set false to use the game's original drop placement.
+# relocate_blocked_monster_drops = true
+
+# Show possible item rolls without holding a button when item_stat_ranges is true.
+# item_stat_ranges_always = false
 [d2rcore.player]
 # Allow the built-in stat and skill reset shortcut.
 # Alt + click stat points to use it.
@@ -65,6 +89,12 @@ enable_respec = true
 # Keep the Toggle Renderer keybind available while playing a RotW character.
 always_enable_rotw_legacy_graphics_keybind = false
 
+
+# Let players choose a custom character model when they create a character.
+# When this is false, D2RLoader shows only the normal class models,
+# and it does not load the models in the game folder.
+# A restart is needed after a change.
+# custom_character_models = true
 [d2rcore.stash]
 # Add more shared stash tabs after the vanilla tabs.
 # The maximum is 995 additional tabs (1,000 total in RotW).
@@ -290,3 +320,16 @@ mode = "extended"
 # "*" keeps every unlisted plugin in the normal mod-then-global order at that position.
 # Without "*", unlisted plugins activate after the listed ids.
 # load_order = ["d2rl-charm-inv", "*", "other-plugin-id"]
+
+[d2rcore.gold]
+# Change automatic gold pickup. The game's Auto Gold Pickup option must also be on.
+enabled = true
+# Radius percentage: 8 is vanilla, 100 is the maximum. Valid range: 1-100.
+pickup_range_percent = 15
+# Pick up gold while standing still or casting.
+stationary_pickup = true
+# Advanced stationary delays, in milliseconds. Valid range: 0-2000.
+stationary_just_dropped_delay_ms = 15
+stationary_default_delay_ms = 5
+# Wait before another direct request for the same gold pile. Valid range: 25-2000.
+direct_pickup_retry_cooldown_ms = 25

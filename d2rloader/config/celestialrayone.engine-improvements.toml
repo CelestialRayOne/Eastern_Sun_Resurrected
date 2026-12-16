@@ -39,3 +39,18 @@ state_stat_resync = true
 # One plugin log line per re-send: unit, state, skill and the first stat that
 # changed. For testing; it is noisy in combat.
 debug_log = false
+
+# -----------------------------------------------------------------------------
+# mirrored_blades_single_attack: one "on melee attack" per Mirrored Blades swing
+#
+#   Mirrored Blades (skills.txt srvdofunc 166) resolves every blade as its own
+#   melee attack, and the game fires the attacker's "on melee attack" event
+#   (events.txt domeleeattack) for each one. A swing with 6 blades rolls every
+#   chance to cast on melee attack 6 times.
+#
+#   With this on, only the first blade of a swing fires that event. Every
+#   blade still rolls to hit, deals its damage and fires "on striking" and
+#   "when struck" as before, and the target's "attacked in melee" event still
+#   fires per blade. The game already lowers weapon durability on the first
+#   blade only. The bow and crossbow version of the skill is not affected.
+mirrored_blades_single_attack = true
