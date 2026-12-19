@@ -1,0 +1,47 @@
+# celestialrayone.equip-once
+#
+# Equip Once
+#   A unique item can be limited to one worn copy per character: the player
+#   can wear only one copy of it, and so can the mercenary (each has their own
+#   limit). A second copy is treated exactly like an item whose requirements
+#   you do not meet:
+#     - it gets the red background while the other copy is worn;
+#     - you cannot equip it, and neither can your mercenary while the
+#       mercenary wears a copy;
+#     - if a character already wears two copies (an old save), the copy in
+#       the lower body slot keeps working and the other one turns red and
+#       gives no bonuses until one of them is taken off.
+#   The tooltip's requirement lines keep their normal colours.
+#
+#   Only the active weapon set counts. A copy in the weapon set you are not
+#   using neither blocks nor is blocked, and items in sockets never count.
+#   To swap two copies, take the worn one off first.
+#
+# Which uniques are limited: the equip1 column in uniqueitems.txt
+#   Add a column named equip1 to uniqueitems.txt (any position).
+#     1          this unique is limited to one worn copy
+#     0 or empty no limit
+#   Any positive number counts as 1. Text that is not a number counts as 0
+#   and is reported in the plugin log. Two uniques are copies of each other
+#   when they have the same index in uniqueitems.txt.
+#
+#   The column is read while the game loads its tables, so restart the game
+#   after editing uniqueitems.txt. The console command "equiponce" lists the
+#   limited uniques the plugin found.
+#
+# Changes to this file are read when the plugin loads. Restart the game after
+# editing. This is a Shared plugin: TCP/IP clients need it too.
+# Built for D2RLoader 1.4.1 beta (Diablo II: Resurrected 3.3). On any other
+# build the byte checks fail and the plugin loads without changing the game.
+
+# Master switch. false loads the plugin without touching the game.
+enabled = true
+
+# -----------------------------------------------------------------------------
+# diagnostics
+#
+# Writes one line to the plugin log for each of the first 64 refusals (the
+# unique's index and the body slot of the copy that blocked it). Keep false for
+# normal play. The console command "equiponce" always shows the settings, what
+# is installed and the counters.
+diagnostics = false

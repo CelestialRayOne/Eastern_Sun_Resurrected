@@ -1,50 +1,137 @@
 # celestialrayone.unusable-items
 #
 # Unusable Items
-#   Any item that carries the stat set below is treated exactly like an item
-#   whose requirements you do not meet:
-#     - it gets the red background in the inventory, stash and cube;
-#     - you cannot equip it, and neither can your mercenary;
+#   Makes items unusable, exactly like items whose requirements you do not
+#   meet:
+#     - they get the red background in the inventory, stash and cube;
+#     - you cannot equip them, and neither can your mercenary;
 #     - an item that is already equipped stays where it is but gives no
 #       bonuses (no stats, skills or auras), and the same goes for a charm
 #       in your inventory.
-#   This works for every kind of item. The stat counts wherever the item gets
-#   it, socketed gems, runes and jewels included, the same way a
-#   "-15% Requirements" jewel lowers the requirements of the item it is in.
-#
-#   The tooltip's requirement lines keep their normal colours. Give the stat
-#   a description in itemstatcost.txt (descfunc, descstrpos) if players should
-#   see why the item cannot be used.
-#
-#   Give the stat's itemstatcost.txt row Save Bits above 0. Otherwise the stat
-#   is dropped when the item is saved, and the item is usable again after the
-#   character is reloaded.
+#   Two kinds of rule do it: the stat rule (stat_id below) and perk rules
+#   ([[rule]] blocks at the end of this file).
 #
 # Changes are read when the plugin loads. Restart the game after editing.
 # This is a Shared plugin: TCP/IP clients need it too.
-# Built for D2RLoader 1.3.1 (Diablo II: Resurrected 3.3). On any other build
+# Built for D2RLoader 1.4.1 (Diablo II: Resurrected 3.3). On any other build
 # the byte checks fail and the plugin loads without changing the game.
 
 # Master switch. false loads the plugin without touching the game.
 enabled = true
 
 # -----------------------------------------------------------------------------
-# stat_id
+# stat_id  (the stat rule)
 #
-# The *ID of the itemstatcost.txt row, 0 to 32767. Any value other than 0 on
-# an item makes it unusable. Only the value stored with param 0 is read, which
-# is where every stat without a param lives, so leave Save Param Bits empty on
-# this row.
+# The *ID of an itemstatcost.txt row, 0 to 32767. Any value other than 0 on
+# an item makes it unusable for everyone. Only the value stored with param 0
+# is read, which is where every stat without a param lives. The stat counts
+# wherever the item gets it, socketed gems, runes and jewels included.
 #
-# If the id is not a row of your itemstatcost.txt, no item is affected and the
-# plugin log says so.
+# Give the row Save Bits above 0, or the stat is dropped when the item is
+# saved. Give it a description (descfunc, descstrpos) if players should see
+# why the item cannot be used. If the id is not a row of your
+# itemstatcost.txt, the stat rule affects nothing and the plugin log says so.
 stat_id = 651
+
+# -----------------------------------------------------------------------------
+# perk_line
+#
+# The tooltip line a perk rule adds. %s is replaced by the rule's perk_title.
+# "@d2r:Key" is a string from the mod's string files; anything else is shown
+# as written. The line is red while you do not have the perk, white once you
+# do, and sits right below "Required Level" (at the top of the item's
+# attributes when it has no such line).
+perk_line = "@d2r:SpecializationsRequiredPerk"
 
 # -----------------------------------------------------------------------------
 # diagnostics
 #
 # Writes one line to the plugin log for each of the first 64 different items
-# the rule makes unusable (item code, unit id, stat value). Keep false for
-# normal play. The console command "unusableitems" always shows the settings,
-# what is installed and the counters.
+# a rule makes unusable. Keep false for normal play. The console command
+# "unusableitems" always shows the settings, what is installed and the
+# counters.
 diagnostics = false
+
+# -----------------------------------------------------------------------------
+# Perk rules
+#
+# An item that matches a rule works only for a player who has learned the
+# rule's perk: the player's own value of perk_stat must be above 0 (the value
+# the Specializations plugin writes; items cannot lend it). Mercenaries never
+# have perks, so they can never use such an item. An item that matches
+# several rules needs every one of their perks.
+#
+# Learning or unlearning a perk takes effect right away: equipped items and
+# charms switch on or off within a fraction of a second.
+#
+# Keys of a [[rule]]:
+#   name        shown in the log and the console only.
+#   perk_stat   the *ID of the perk's itemstatcost.txt row. Required.
+#   perk_title  the perk's name for the tooltip line, "@d2r:Key" or text.
+#   Conditions, at least one; the item must meet all that are given:
+#   item_stats  [ids]  at least one of these stats is not 0 on the item.
+#   codes       ["code", ...]  the item's base code is one of these.
+#   quality     "inferior", "normal", "superior", "magic", "set", "rare",
+#               "unique" or "crafted".
+#   socketed    true: the item has sockets. false: it has none.
+#   runeword    true: the item is a runeword. false: it is not.
+# A rule whose stat ids are not rows of your itemstatcost.txt does nothing,
+# and the plugin log says so. Up to 32 rules.
+
+# Blacksmith, The Secret Crucible: Crucible forging.
+[[rule]]
+name = "The Secret Crucible"
+perk_stat = 959
+perk_title = "@d2r:SpecializationsBlacksmith5_2Title"
+item_stats = [1014]  # craftflag_crucible
+
+# Blacksmith, Sanctimonious: the second anointment.
+[[rule]]
+name = "Sanctimonious"
+perk_stat = 960
+perk_title = "@d2r:SpecializationsBlacksmith5_3Title"
+item_stats = [1112]  # item_anointed_blacksmith
+
+# Blacksmith, True Master: a weapon mastery token on a weapon that cannot take
+# it without the perk.
+[[rule]]
+name = "True Master"
+perk_stat = 958
+perk_title = "@d2r:SpecializationsBlacksmith5_1Title"
+item_stats = [  # blacksmith_weapon_mastery_*
+    1092, 1093, 1094, 1095, 1096, 1097, 1098, 1099, 1100, 1101,
+    1102, 1103, 1104, 1105, 1106, 1107, 1108, 1109, 1110, 1111,
+]
+
+# Jeweler, Perfect Form: unique small and grand charms with sockets.
+[[rule]]
+name = "Perfect Form"
+perk_stat = 974
+perk_title = "@d2r:SpecializationsJeweler5_2Title"
+codes = ["cm1", "cm3"]
+quality = "unique"
+socketed = true
+
+# Archaeologist, Power Overwhelming: magic runewords.
+[[rule]]
+name = "Power Overwhelming"
+perk_stat = 988
+perk_title = "@d2r:SpecializationsArchaeologist5_1Title"
+quality = "magic"
+runeword = true
+
+# Alchemist, Elixir of Reincarnation. misc.txt UsageConditionCalc already
+# stops anyone else from using it; this rule adds the line and the red
+# background.
+[[rule]]
+name = "Elixir of Reincarnation"
+perk_stat = 939
+perk_title = "@d2r:SpecializationsAlchemist5_1Title"
+codes = ["35p"]
+
+# Archaeologist, Alien Artefacts. As above, misc.txt stops their use.
+[[rule]]
+name = "Alien Artefacts"
+perk_stat = 990
+perk_title = "@d2r:SpecializationsArchaeologist5_3Title"
+codes = ["aa1", "aa2", "aa3", "aa4", "aa5"]

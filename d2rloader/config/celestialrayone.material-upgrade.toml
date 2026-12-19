@@ -95,6 +95,26 @@
 #                           there; a full inventory stops the conversion, and
 #                           nothing is used for a result that did not fit.
 #
+#   [[random]]     items that turn into random items, rolled from a [[pool]]
+#   [[pool]]       the possible results of a [[random]], with their odds
+#   [[random]] takes:
+#   name     only for this file and the log
+#   click    "shift" (the Shift clicks, like a [[chain]]) or "alt" (the Alt
+#            clicks, like a [[downgrade]])
+#   consume  how many of the clicked item one conversion uses (1 to 999),
+#            always from the clicked stack
+#   produce  how many random items one conversion makes (1 to 999, default
+#            1), each rolled on its own
+#   items    every item it converts
+#   pool     the name of the [[pool]] its results are rolled from
+#   key      the string whose text names the result (the {result})
+#   [[pool]] takes:
+#   name     what a [[random]] calls it in its pool setting
+#   results  one { item = "...", weight = N } entry per possible result. The
+#            chance of a result is its weight / the sum of the pool's
+#            weights. Each result goes to its own stack-tab slot; when that
+#            slot is full the conversion stops and nothing is used.
+#
 #   The downgrades below:
 #   - one for one: Runes Wo to I and Ancient Scrolls (the same as
 #     cubemain.txt), Runes Zod to El, Ancient Decals, and Chipped Skull to
@@ -1266,4 +1286,384 @@ items   = ["xty", "xly", "xry"]
 strings = [
     { item = "xty", key = "MaterialDowngrade_xty" },
     { item = "xly", key = "MaterialDowngrade_xly" },
+]
+
+# ---------------------------------------------------------------------------
+# Coupons (random results)
+# ---------------------------------------------------------------------------
+# In the coupon tabs:
+#   Shift + Left Click   5 Normal Coupons of the stack become 1 random
+#                        Exceptional Coupon; 5 Exceptional Coupons become 1
+#                        random Elite Coupon
+#   Alt + Left Click     2 Exceptional Coupons become 1 random Exceptional
+#                        Coupon; 2 Elite Coupons become 1 random Elite Coupon
+#   The right button converts the whole stack the same way, and on a
+#   controller holding A does the Shift conversion for the whole stack, as
+#   for every other recipe here.
+#
+# The odds are cubemain.txt's coupon recipes (description Coupon Reroll):
+#   Exceptional Coupons   the rows Randomize Stone + 5 Normal Coupons and
+#                         Randomize Stone + 2 Exceptional Coupons
+#   Elite Coupons         the rows Randomize Stone + 5 Exceptional Coupons and
+#                         Randomize Stone + 2 Elite Coupons
+#   Those rows pick their output with op 16 (item_randomize <= value), so a
+#   row's weight here is its value minus the value of the row before it
+#   (the first row: its value + 1). Both pools add up to 512, the scale of
+#   those rows. When those rows change, change the weights to match.
+# The items lists are the itemtypes cpn1, cpn2 and cpn3 of misc.txt, the
+# types those recipes take, without the blank coupons (96j, 97j, 98j).
+
+[[pool]]
+name    = "Exceptional Coupons"
+results = [
+    { item = "01d", weight = 3 },
+    { item = "02d", weight = 4 },
+    { item = "03d", weight = 4 },
+    { item = "04d", weight = 3 },
+    { item = "05d", weight = 4 },
+    { item = "06d", weight = 4 },
+    { item = "07d", weight = 3 },
+    { item = "08d", weight = 4 },
+    { item = "09d", weight = 4 },
+    { item = "10d", weight = 4 },
+    { item = "11d", weight = 3 },
+    { item = "12d", weight = 4 },
+    { item = "13d", weight = 4 },
+    { item = "14d", weight = 3 },
+    { item = "15d", weight = 4 },
+    { item = "16d", weight = 4 },
+    { item = "17d", weight = 4 },
+    { item = "18d", weight = 3 },
+    { item = "19d", weight = 4 },
+    { item = "20d", weight = 4 },
+    { item = "21d", weight = 3 },
+    { item = "22d", weight = 4 },
+    { item = "23d", weight = 4 },
+    { item = "24d", weight = 4 },
+    { item = "25d", weight = 3 },
+    { item = "26d", weight = 4 },
+    { item = "27d", weight = 4 },
+    { item = "28d", weight = 3 },
+    { item = "29d", weight = 4 },
+    { item = "30d", weight = 4 },
+    { item = "31d", weight = 4 },
+    { item = "32d", weight = 3 },
+    { item = "33d", weight = 4 },
+    { item = "34d", weight = 4 },
+    { item = "35d", weight = 3 },
+    { item = "44e", weight = 4 },
+    { item = "36d", weight = 4 },
+    { item = "37d", weight = 3 },
+    { item = "01g", weight = 4 },
+    { item = "02g", weight = 4 },
+    { item = "03g", weight = 4 },
+    { item = "04g", weight = 3 },
+    { item = "05g", weight = 4 },
+    { item = "06g", weight = 4 },
+    { item = "07g", weight = 3 },
+    { item = "08g", weight = 4 },
+    { item = "09g", weight = 4 },
+    { item = "10g", weight = 4 },
+    { item = "11g", weight = 3 },
+    { item = "12g", weight = 4 },
+    { item = "13g", weight = 4 },
+    { item = "14g", weight = 3 },
+    { item = "15g", weight = 4 },
+    { item = "16g", weight = 4 },
+    { item = "17g", weight = 4 },
+    { item = "18g", weight = 3 },
+    { item = "19g", weight = 4 },
+    { item = "20g", weight = 4 },
+    { item = "21g", weight = 3 },
+    { item = "22g", weight = 4 },
+    { item = "23g", weight = 4 },
+    { item = "24g", weight = 4 },
+    { item = "25g", weight = 3 },
+    { item = "26g", weight = 4 },
+    { item = "27g", weight = 4 },
+    { item = "28g", weight = 3 },
+    { item = "29g", weight = 4 },
+    { item = "30g", weight = 4 },
+    { item = "31g", weight = 4 },
+    { item = "32g", weight = 3 },
+    { item = "33g", weight = 4 },
+    { item = "34g", weight = 4 },
+    { item = "35g", weight = 3 },
+    { item = "36g", weight = 4 },
+    { item = "37g", weight = 4 },
+    { item = "38g", weight = 3 },
+    { item = "39g", weight = 4 },
+    { item = "40g", weight = 4 },
+    { item = "41g", weight = 4 },
+    { item = "42g", weight = 3 },
+    { item = "43g", weight = 4 },
+    { item = "44g", weight = 4 },
+    { item = "45g", weight = 3 },
+    { item = "46g", weight = 4 },
+    { item = "47g", weight = 4 },
+    { item = "48g", weight = 4 },
+    { item = "49g", weight = 3 },
+    { item = "50g", weight = 4 },
+    { item = "51g", weight = 4 },
+    { item = "52g", weight = 3 },
+    { item = "53g", weight = 4 },
+    { item = "54g", weight = 4 },
+    { item = "55g", weight = 4 },
+    { item = "56g", weight = 3 },
+    { item = "57g", weight = 4 },
+    { item = "58g", weight = 4 },
+    { item = "59g", weight = 3 },
+    { item = "04i", weight = 4 },
+    { item = "05i", weight = 4 },
+    { item = "06i", weight = 4 },
+    { item = "04j", weight = 3 },
+    { item = "05j", weight = 4 },
+    { item = "38d", weight = 4 },
+    { item = "39d", weight = 3 },
+    { item = "40d", weight = 4 },
+    { item = "41d", weight = 4 },
+    { item = "42d", weight = 3 },
+    { item = "43d", weight = 4 },
+    { item = "44d", weight = 4 },
+    { item = "45d", weight = 4 },
+    { item = "46d", weight = 3 },
+    { item = "47d", weight = 4 },
+    { item = "48d", weight = 4 },
+    { item = "49d", weight = 3 },
+    { item = "50d", weight = 4 },
+    { item = "51d", weight = 4 },
+    { item = "60g", weight = 4 },
+    { item = "61g", weight = 3 },
+    { item = "62g", weight = 4 },
+    { item = "63g", weight = 4 },
+    { item = "64g", weight = 3 },
+    { item = "65g", weight = 4 },
+    { item = "66g", weight = 4 },
+    { item = "67g", weight = 4 },
+    { item = "68g", weight = 3 },
+    { item = "69g", weight = 4 },
+    { item = "70g", weight = 4 },
+    { item = "71g", weight = 3 },
+    { item = "72g", weight = 4 },
+    { item = "73g", weight = 4 },
+    { item = "74g", weight = 4 },
+    { item = "75g", weight = 3 },
+    { item = "76g", weight = 4 },
+    { item = "77g", weight = 4 },
+    { item = "78g", weight = 3 },
+    { item = "07i", weight = 4 },
+    { item = "08i", weight = 4 },
+    { item = "35e", weight = 4 },
+]
+
+[[pool]]
+name    = "Elite Coupons"
+results = [
+    { item = "01e", weight = 4 },
+    { item = "02e", weight = 4 },
+    { item = "03e", weight = 4 },
+    { item = "45e", weight = 4 },
+    { item = "04e", weight = 5 },
+    { item = "05e", weight = 4 },
+    { item = "06e", weight = 4 },
+    { item = "07e", weight = 4 },
+    { item = "08e", weight = 5 },
+    { item = "09e", weight = 4 },
+    { item = "10e", weight = 4 },
+    { item = "11e", weight = 4 },
+    { item = "12e", weight = 5 },
+    { item = "47e", weight = 4 },
+    { item = "13e", weight = 4 },
+    { item = "42e", weight = 4 },
+    { item = "14e", weight = 4 },
+    { item = "15e", weight = 5 },
+    { item = "16e", weight = 4 },
+    { item = "17e", weight = 4 },
+    { item = "18e", weight = 4 },
+    { item = "19e", weight = 5 },
+    { item = "20e", weight = 4 },
+    { item = "21e", weight = 4 },
+    { item = "22e", weight = 4 },
+    { item = "24e", weight = 5 },
+    { item = "25e", weight = 4 },
+    { item = "26e", weight = 4 },
+    { item = "27e", weight = 4 },
+    { item = "28e", weight = 4 },
+    { item = "29e", weight = 5 },
+    { item = "31e", weight = 4 },
+    { item = "32e", weight = 4 },
+    { item = "43e", weight = 4 },
+    { item = "33e", weight = 5 },
+    { item = "34e", weight = 4 },
+    { item = "36e", weight = 4 },
+    { item = "37e", weight = 4 },
+    { item = "38e", weight = 5 },
+    { item = "01h", weight = 4 },
+    { item = "02k", weight = 4 },
+    { item = "03h", weight = 4 },
+    { item = "64k", weight = 4 },
+    { item = "04h", weight = 5 },
+    { item = "05h", weight = 4 },
+    { item = "06h", weight = 4 },
+    { item = "07h", weight = 4 },
+    { item = "08h", weight = 5 },
+    { item = "09h", weight = 4 },
+    { item = "10h", weight = 4 },
+    { item = "11h", weight = 4 },
+    { item = "12k", weight = 5 },
+    { item = "63k", weight = 4 },
+    { item = "13h", weight = 4 },
+    { item = "14h", weight = 4 },
+    { item = "15h", weight = 4 },
+    { item = "16h", weight = 5 },
+    { item = "17h", weight = 4 },
+    { item = "18h", weight = 4 },
+    { item = "19h", weight = 4 },
+    { item = "20h", weight = 5 },
+    { item = "21h", weight = 4 },
+    { item = "22k", weight = 4 },
+    { item = "23h", weight = 4 },
+    { item = "24h", weight = 5 },
+    { item = "25h", weight = 4 },
+    { item = "26h", weight = 4 },
+    { item = "27h", weight = 4 },
+    { item = "28h", weight = 4 },
+    { item = "29h", weight = 5 },
+    { item = "30h", weight = 4 },
+    { item = "31h", weight = 4 },
+    { item = "32k", weight = 4 },
+    { item = "33h", weight = 5 },
+    { item = "34h", weight = 4 },
+    { item = "35h", weight = 4 },
+    { item = "36h", weight = 4 },
+    { item = "37h", weight = 5 },
+    { item = "38h", weight = 4 },
+    { item = "39h", weight = 4 },
+    { item = "40h", weight = 4 },
+    { item = "41h", weight = 4 },
+    { item = "42k", weight = 5 },
+    { item = "45h", weight = 4 },
+    { item = "46h", weight = 4 },
+    { item = "47h", weight = 4 },
+    { item = "49h", weight = 5 },
+    { item = "50h", weight = 4 },
+    { item = "51h", weight = 4 },
+    { item = "52k", weight = 4 },
+    { item = "53h", weight = 5 },
+    { item = "54h", weight = 4 },
+    { item = "55h", weight = 4 },
+    { item = "56h", weight = 4 },
+    { item = "58h", weight = 4 },
+    { item = "09i", weight = 5 },
+    { item = "10i", weight = 4 },
+    { item = "08j", weight = 4 },
+    { item = "09j", weight = 4 },
+    { item = "23e", weight = 5 },
+    { item = "30e", weight = 4 },
+    { item = "46e", weight = 4 },
+    { item = "39e", weight = 4 },
+    { item = "41e", weight = 5 },
+    { item = "43h", weight = 4 },
+    { item = "44h", weight = 4 },
+    { item = "48h", weight = 4 },
+    { item = "57h", weight = 4 },
+    { item = "59h", weight = 5 },
+    { item = "61h", weight = 4 },
+    { item = "11i", weight = 4 },
+    { item = "06j", weight = 4 },
+    { item = "07j", weight = 5 },
+    { item = "12i", weight = 4 },
+    { item = "13i", weight = 4 },
+    { item = "60h", weight = 4 },
+    { item = "62k", weight = 5 },
+    { item = "40e", weight = 4 },
+    { item = "10j", weight = 4 },
+    { item = "11j", weight = 4 },
+    { item = "12j", weight = 5 },
+]
+
+[[random]]
+name    = "Normal Coupons into a random Exceptional Coupon"
+click   = "shift"
+consume = 5
+produce = 1
+pool    = "Exceptional Coupons"
+key     = "MaterialUpgradeRandomExceptionalCoupon"
+items   = [
+    "01c", "02c", "03c", "04c", "05c", "06c", "07c", "08c", "09c", "10c", "11c", "12c",
+    "13c", "14c", "15c", "16c", "17c", "18c", "19c", "20c", "21c", "22c", "23c", "24c",
+    "25c", "26c", "27c", "28c", "29c", "30c", "31c", "32c", "33c", "34c", "35c", "36c",
+    "37c", "38c", "39c", "40c", "41c", "42c", "43c", "44c", "45c", "46c", "01f", "02f",
+    "03f", "04f", "05f", "06f", "07f", "08f", "09f", "10f", "11f", "12f", "13f", "14f",
+    "15f", "16f", "17f", "18f", "19f", "20f", "21f", "22f", "23f", "24f", "25f", "26f",
+    "27f", "28f", "29f", "30f", "31f", "32f", "33f", "34f", "35f", "36f", "37f", "38f",
+    "39f", "40f", "41f", "42f", "43f", "44f", "45f", "46f", "47f", "48f", "49f", "50f",
+    "51f", "52f", "53f", "54f", "55f", "56f", "57f", "58f", "59f", "60f", "61f", "62f",
+    "63f", "64f", "65f", "66f", "67f", "68f", "69f", "70f", "71f", "01i", "02i", "03i",
+    "01j", "02j", "03j",
+]
+
+[[random]]
+name    = "Exceptional Coupons into a random Elite Coupon"
+click   = "shift"
+consume = 5
+produce = 1
+pool    = "Elite Coupons"
+key     = "MaterialUpgradeRandomEliteCoupon"
+items   = [
+    "01d", "02d", "03d", "04d", "05d", "06d", "07d", "08d", "09d", "10d", "11d", "12d",
+    "13d", "14d", "15d", "16d", "17d", "18d", "19d", "20d", "21d", "22d", "23d", "24d",
+    "25d", "26d", "27d", "28d", "29d", "30d", "31d", "32d", "33d", "34d", "35d", "36d",
+    "37d", "38d", "39d", "40d", "41d", "42d", "43d", "44d", "45d", "46d", "47d", "48d",
+    "49d", "50d", "51d", "35e", "01g", "02g", "03g", "04g", "05g", "06g", "07g", "08g",
+    "09g", "10g", "11g", "12g", "13g", "14g", "15g", "16g", "17g", "18g", "19g", "20g",
+    "21g", "22g", "23g", "24g", "25g", "26g", "27g", "28g", "29g", "30g", "31g", "32g",
+    "33g", "34g", "35g", "36g", "37g", "38g", "39g", "40g", "41g", "42g", "43g", "44g",
+    "45g", "46g", "47g", "48g", "49g", "50g", "51g", "52g", "53g", "54g", "55g", "56g",
+    "57g", "58g", "59g", "60g", "61g", "62g", "63g", "64g", "65g", "66g", "67g", "68g",
+    "69g", "70g", "71g", "72g", "73g", "74g", "75g", "76g", "77g", "78g", "04i", "05i",
+    "06i", "07i", "08i", "04j", "05j",
+]
+
+[[random]]
+name    = "Exceptional Coupons into a random Exceptional Coupon"
+click   = "alt"
+consume = 2
+produce = 1
+pool    = "Exceptional Coupons"
+key     = "MaterialUpgradeRandomExceptionalCoupon"
+items   = [
+    "01d", "02d", "03d", "04d", "05d", "06d", "07d", "08d", "09d", "10d", "11d", "12d",
+    "13d", "14d", "15d", "16d", "17d", "18d", "19d", "20d", "21d", "22d", "23d", "24d",
+    "25d", "26d", "27d", "28d", "29d", "30d", "31d", "32d", "33d", "34d", "35d", "36d",
+    "37d", "38d", "39d", "40d", "41d", "42d", "43d", "44d", "45d", "46d", "47d", "48d",
+    "49d", "50d", "51d", "35e", "01g", "02g", "03g", "04g", "05g", "06g", "07g", "08g",
+    "09g", "10g", "11g", "12g", "13g", "14g", "15g", "16g", "17g", "18g", "19g", "20g",
+    "21g", "22g", "23g", "24g", "25g", "26g", "27g", "28g", "29g", "30g", "31g", "32g",
+    "33g", "34g", "35g", "36g", "37g", "38g", "39g", "40g", "41g", "42g", "43g", "44g",
+    "45g", "46g", "47g", "48g", "49g", "50g", "51g", "52g", "53g", "54g", "55g", "56g",
+    "57g", "58g", "59g", "60g", "61g", "62g", "63g", "64g", "65g", "66g", "67g", "68g",
+    "69g", "70g", "71g", "72g", "73g", "74g", "75g", "76g", "77g", "78g", "04i", "05i",
+    "06i", "07i", "08i", "04j", "05j",
+]
+
+[[random]]
+name    = "Elite Coupons into a random Elite Coupon"
+click   = "alt"
+consume = 2
+produce = 1
+pool    = "Elite Coupons"
+key     = "MaterialUpgradeRandomEliteCoupon"
+items   = [
+    "01e", "02e", "03e", "04e", "05e", "06e", "07e", "08e", "09e", "10e", "11e", "12e",
+    "13e", "14e", "15e", "16e", "17e", "18e", "19e", "20e", "21e", "22e", "23e", "24e",
+    "25e", "26e", "27e", "28e", "29e", "30e", "31e", "32e", "33e", "34e", "36e", "37e",
+    "38e", "39e", "40e", "41e", "42e", "43e", "44e", "45e", "46e", "47e", "01h", "02k",
+    "03h", "04h", "05h", "06h", "07h", "08h", "09h", "10h", "11h", "12k", "13h", "14h",
+    "15h", "16h", "17h", "18h", "19h", "20h", "21h", "22k", "23h", "24h", "25h", "26h",
+    "27h", "28h", "29h", "30h", "31h", "32k", "33h", "34h", "35h", "36h", "37h", "38h",
+    "39h", "40h", "41h", "42k", "43h", "44h", "45h", "46h", "47h", "48h", "49h", "50h",
+    "51h", "52k", "53h", "54h", "55h", "56h", "57h", "58h", "59h", "60h", "61h", "62k",
+    "63k", "64k", "09i", "10i", "11i", "12i", "13i", "06j", "07j", "08j", "09j", "10j",
+    "11j", "12j",
 ]
