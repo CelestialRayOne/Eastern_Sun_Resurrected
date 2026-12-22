@@ -1,0 +1,42 @@
+# ============================================================================
+# Model Texture Remap
+# ============================================================================
+#
+# WHAT IT DOES
+# Lets a monster use a copy of another monster's 3D models (a copied model
+# folder) while the original monster keeps its own models and textures.
+# For every model the game loads from a folder listed below, this plugin:
+#   - registers the model with the game as a copy of the model with the same
+#     name in the folder it was copied from. The game only loads models it
+#     knows from its built-in list, so a model in a new folder never loads
+#     without this, and the monster is invisible.
+#   - replaces "from" with "to" in the model's texture paths, because a copied
+#     model still points at the textures of the folder it came from.
+#
+# EXAMPLE
+# The Chinese skeleton models were copied from skeleton1 to
+#   data/hd/character/enemy/automaton/
+# with their textures in
+#   data/hd/character/enemy/automaton/textures/
+# The rule below makes the game load them, and makes them use
+# automaton/textures/ instead of skeleton1/textures/. The regular skeleton
+# keeps its own models and textures.
+#
+# RULES
+# One rule per monster: ["model folder", "from", "to"]
+#   model folder   every model whose path contains this text gets the rule
+#   from           the folder the models were copied from, e.g. "skeleton1/"
+#   to             the copy's folder, e.g. "automaton/"
+# The copied files keep their original names (base_body_lod0.model and so on).
+# Letter case is ignored and \ counts as /. Write paths with /.
+#
+# The plugin log lists every model it registers, every texture path it
+# rewrites and every rewritten texture that fails to load.
+
+enabled = true
+
+
+[remap]
+rules = [
+    ["data/hd/character/enemy/automaton/", "skeleton1/", "automaton/"],
+]

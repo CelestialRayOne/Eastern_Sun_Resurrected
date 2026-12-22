@@ -51,6 +51,20 @@ skill_every_tick = true
 #   Default  true
 impact_on_contact = true
 
+# How close the charge gets before it hits.
+#   Cause    the charge makes contact as soon as its target is in the
+#            monster's melee range (monstats2.txt MeleeRng plus 1 subtile)
+#            and hits from there. A target that is running away is often
+#            out of reach again by the time the hit lands.
+#   Fix      the charge carries on this many yards closer before it makes
+#            contact. The game measures in subtiles of 2/3 yard, so the
+#            value is rounded to whole subtiles: 1 yard becomes 2 subtiles
+#            (1.3 yards), 0.5 becomes 1. A monster touching its target
+#            always makes contact, so a large value means the charge runs
+#            until it touches. 0 keeps the vanilla distance. Maximum 10.
+#   Default  1
+stop_closer_yards = 1
+
 # Packmates blocking the charge.
 #   Cause    the charge moves with the monster's walking rules, which treat
 #            every other monster as a wall. The first packmate on the line

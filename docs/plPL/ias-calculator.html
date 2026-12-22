@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tabela klatek · Eastern Sun Resurrected</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/font.css">
 <style>
 :root{
   --bg:#16120e; --panel:#1f1a14; --panel2:#272019; --rule:#3d3327;
   --ink:#ded3bc; --dim:#9a8d76; --faint:#6b6152;
   --gold:#d0a75f; --azure:#7a8fd8; --rust:#b4603f;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
-  --body:'Inter',system-ui,sans-serif;
-  --disp:'IM Fell English SC',Georgia,serif;
+  --mono:var(--font);
+  --body:var(--font);
+  --disp:var(--font-title);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
-  background:var(--bg); color:var(--ink); font-family:var(--body);
+  background:var(--bg); color:var(--ink); font-family:var(--body); font-size-adjust:var(--font-adjust);
   font-size:15px; line-height:1.5;
   background-image:radial-gradient(ellipse 120% 80% at 50% -10%,#241d16 0%,transparent 60%);
   min-height:100vh;
@@ -28,11 +27,11 @@ body{
 
 header{border-bottom:1px solid var(--rule);padding-bottom:22px;margin-bottom:30px}
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
-h1{font-family:var(--disp);font-size:clamp(30px,5vw,46px);font-weight:400;margin:.18em 0 .1em;letter-spacing:.01em}
+h1{font-family:var(--disp);font-size-adjust:var(--font-title-adjust);font-size:clamp(30px,5vw,46px);font-weight:400;margin:.18em 0 .1em;letter-spacing:.01em}
 .sub{color:var(--dim);max-width:60ch;font-size:14px}
 
 .grid{display:grid;grid-template-columns:308px 1fr;gap:30px;align-items:start}
-@media(max-width:880px){.grid{grid-template-columns:1fr}}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:3px}
 .panel>h2{
@@ -50,7 +49,7 @@ select,input{
 }
 select:focus,input:focus{outline:2px solid var(--azure);outline-offset:1px;border-color:transparent}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{opacity:.35}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .hint{font-size:11px;color:var(--faint);margin-top:5px;line-height:1.45}
 /* weapon search fields, as on the Drop Finder */
 .cwrap{position:relative;display:block}
@@ -98,6 +97,7 @@ tbody tr:last-child td{border-bottom:none}
 .cell{padding:9px 16px;position:relative;z-index:1}
 td:first-child .cell{text-align:left}
 td .cell{text-align:right}
+@media(max-width:480px){thead th{padding:9px 6px;letter-spacing:.03em}.cell{padding:9px 6px}}
 tbody tr{position:relative}
 tbody tr td:first-child{position:relative}
 .fill{position:absolute;inset:0;background:rgba(208,167,95,.09);z-index:0;pointer-events:none}
@@ -117,7 +117,7 @@ tr.unreach .req,tr.unreach .fpa{color:var(--faint)}
 footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px;font-size:11.5px;color:var(--faint);line-height:1.65}
 footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
 .backbar{margin:0 0 28px 0}
-.backbtn{display:inline-flex;align-items:center;gap:12px;font-family:var(--disp);font-size:20px;
+.backbtn{display:inline-flex;align-items:center;gap:12px;font-family:var(--disp);font-size-adjust:var(--font-title-adjust);font-size:20px;
   letter-spacing:1px;color:var(--gold);text-decoration:none;padding:16px 28px;border:1px solid var(--rule);
   border-radius:10px;background:linear-gradient(180deg,var(--panel2),var(--panel));
   box-shadow:0 2px 12px rgba(0,0,0,.35),inset 0 0 30px rgba(120,70,20,.10);
@@ -256,7 +256,7 @@ footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
   <p id="ww-esr"><b style="color:var(--dim)">Trąba powietrzna trafia w twojej klatce ataku.</b> Czas między trafieniami Trąby powietrznej wychodzi od klatki, w której trafiłby twój zwykły atak: klatki ataku twojej animacji ataku dla trzymanej broni. Eastern Sun wydłuża go o 70% i odtwarza we własnym tempie Trąby powietrznej,
   <code>floor(256 × AttackFrame × 170 ÷ 100 ÷ floor(AnimationSpeed × rate ÷ 100))</code>. To tempo liczy zwiększoną szybkość ataku w pełni, osłabioną jak zwykle, ale bazową szybkość ataku, modyfikator szybkości broni i spowolnienia tylko w 50% ich wartości. Zatrzymuje się na 300 bez względu na przemianę, nigdy nie dostaje kary sekwencji −30, a żaden zestaw nie schodzi poniżej 6 klatek między trafieniami. Animacja pochodzi z klasy samej broni, więc miecze dwuręczne nadal są taktowane według animacji jednoręcznej. Pierwsze trafienie następuje przy pierwszym cięciu obrotu, kilka klatek po rozpoczęciu, a potem jedno trafienie przypada na każdy odstęp.</p>
   <p><b style="color:var(--dim)">Postacie zwierzęce.</b> Przemiana nie daje liczby klatek danej postaci. Silnik przelicza tempo według stosunku klatek postaci do twoich ludzkich, więc <b>twoje progi to ludzkie progi dla broni, którą trzymasz</b>, z dokładnością do klatki zaokrąglenia, którą tabela liczy dokładnie. Przemiana naprawdę daje wyższy limit: ograniczenie szybkości rośnie z 175 do 250, więc szybkość ataku opłaca się długo po tym, jak bez przemiany przestaje mieć znaczenie.</p>
-  <p><b style="color:var(--dim)">Strzał</b> cofa animację po każdej strzale do
+  <p><b style="color:var(--dim)">Ostrzał</b> cofa animację po każdej strzale do
   <code>releaseFrame × (100 − Param6) ÷ 100</code>, więc każdy strzał po pierwszym odtwarza tylko resztę. ESR wszędzie używa Param6 = 15.</p>
   <p><b style="color:var(--dim)">Sekwencje.</b> Szał, ciosy ładujące, Rozszczepienie i Lustrzane ostrza działają jako stałe sekwencje wkompilowane w grę zamiast zwykłej animacji, z osobnym wpisem dla każdej klasy broni. Sekwencja dostaje karę sekwencji −30 i odlicza kroki do zera, przez co jest o jedną klatkę dłuższa niż zwykła animacja tej samej długości. Szał ma 17 kroków i trafia w kroku 5 główną ręką oraz w kroku 10 drugą ręką. Cios ładujący ma 12 kroków i trafia w kroku 7; ze szponem w każdej ręce ma 16 kroków, jeden szpon trafia w kroku 7, a drugi w kroku 11. Rozszczepienie i Lustrzane ostrza odtwarzają klatki animacji rzucania czaru jako atak, od 16 do 22 kroków zależnie od broni, więc przyspiesza je szybkość ataku, a nie szybsze rzucanie czarów.</p>
 <p><b style="color:var(--dim)">Kto może walczyć dwiema brońmi.</b> Tylko Barbarzyńca i Zabójczyni. Zabójczyni łączy wyłącznie szpony. Barbarzyńca łączy dowolną broń jednoręczną, a także miecze dwuręczne oznaczone jako
@@ -267,7 +267,7 @@ footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
   <p>Klatki bazowe i szybkości animacji są odczytywane z tego pliku wersji: <code>animdata.txt</code>; modyfikatory szybkości broni z <code>weapons.txt</code>. Wartości nie będą zgodne z kalkulatorami do oryginalnej gry tam, gdzie Eastern Sun zmienił tabele.</p>
 </footer>
 </div>
-<script src="../ias-calculator-data.js?v=91c04f4cc00d"></script>
+<script src="../ias-calculator-data.js?v=41a17a8238cb"></script>
 <script>(function(){
   var D = window.__DATA__;
   var $ = function(id){ return document.getElementById(id); };

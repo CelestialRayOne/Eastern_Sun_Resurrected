@@ -1,22 +1,8 @@
 {
   "version": 1,
-  "name": "Disable Run Defense and Block Penalties",
-  "description": "Prevents running from bypassing defense or reducing block chance, and keeps defense visible on the character sheet.",
+  "name": "Keep Defense on the Character Sheet While Running",
+  "description": "The character sheet keeps showing defense while running. The running penalties themselves are turned off in d2rloader.toml: running_defense_percent = 100 and running_block_percent = 100.",
   "patches": [
-    {
-      "description": "Do not force attacks to hit a running player",
-      "op": "write-u8",
-      "rva": "0x44B7E1",
-      "value": "0xFF",
-      "expected": "03"
-    },
-    {
-      "description": "Do not divide block chance by three while moving",
-      "op": "write-u8",
-      "rva": "0x44B9B9",
-      "value": "0xEB",
-      "expected": "74"
-    },
     {
       "description": "Keep defense visible on the character sheet while running",
       "op": "write-u8",

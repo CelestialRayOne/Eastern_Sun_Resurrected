@@ -1,0 +1,59 @@
+# ============================================================================
+# Max Physical Resist
+# ============================================================================
+# WHAT IT DOES
+# Adds a maximum physical resist stat. It raises the cap on physical resist
+# (itemstatcost.txt damageresist) exactly the way maxfireresist,
+# maxcoldresist, maxlightresist and maxpoisonresist raise theirs:
+#   physical cap = 50 + the unit's value of the stat
+#   the cap never goes above 95, the same ceiling the elemental caps have
+#   physical resist used = the lower of damageresist and the cap
+# +5 raises the cap from 50% to 55%. A negative value lowers it, the same way
+# negative maxfireresist lowers the fire cap.
+#
+# 50 and 95 are the game's own numbers and are read from the game, so a
+# static patch that changes either one is followed. They are not settings.
+#
+# WHO GETS IT
+# Every unit whose resistances the game caps: players and hirelings, plus
+# allied monsters while Summon Resist Cap is loaded. Other monsters have no
+# resistance cap in the game, so the stat does nothing on them, exactly like
+# maxfireresist on a monster.
+#
+# STAT
+# Add a row for the stat to itemstatcost.txt and put its row id in stat_id
+# (0 to 32767). -1 leaves the plugin idle and the physical cap stays 50.
+#
+# CONSOLE
+#   max-physical-resist   settings, hook state, the physical cap and ceiling
+#                         the game uses now, how many physical caps the plugin
+#                         worked out, and the last one
+#
+# LOG (<scope>\d2rloader\logs\celestialrayone.max-physical-resist.log)
+#   At load: the stat and whether the hook is installed, or why not.
+#
+# HOW IT WORKS
+# One jump replaces the instruction where the game's resistance code picks
+# the physical cap. For physical damage the plugin reads the stat from the
+# unit being hit and adds it to the game's 50, then the game applies its 95
+# ceiling. Every other damage type runs the game's own instructions,
+# unchanged. Nothing else in the damage code changes.
+#
+# ============================================================================
+
+# File format version. Leave this value unchanged.
+config_version = 1
+
+# Master switch. false loads without hooking anything.
+enabled = true
+
+
+[stat]
+# itemstatcost.txt row id of the maximum physical resist stat, 0 to 32767.
+# -1 = not set: the plugin stays idle and the physical cap stays 50.
+stat_id = 1091
+
+
+# Lets D2RLoader verify that multiplayer peers use matching settings.
+[d2rl]
+match = true

@@ -54,11 +54,14 @@ weak_instances = true
 # monsters and objects (it was thrown away for every missile).
 client_unit_loop = true
 
-# HD entity pool, in MB. Every HD entity component (every missile visual
-# among them) comes from one fixed pool the game makes 70 MB big. Around
-# 16k missiles it is full and the game crashes ("Unable to allocate for
-# entity pool"). This makes it bigger. Memory is only used as the game
-# fills it. 70 or less (or 0) leaves the game's 70 MB; at most 2040.
+# HD entity pool, the most it may grow to, in MB. Every HD entity component
+# (every missile visual among them) comes from one pool the game makes
+# 70 MB big. Around 16k missiles it is full and the game crashes ("Unable
+# to allocate for entity pool"). The game still starts with its own 70 MB;
+# each time it is full, 64 MB more is added, up to this many MB in total.
+# Memory is only taken when the game actually runs out, and what was added
+# stays with the game until it closes. 70 or less (or 0) never grows the
+# pool; at most 2040.
 entity_pool_mb = 1024
 
 # HD layer: find a removed unit's HD entity by scanning the key array
