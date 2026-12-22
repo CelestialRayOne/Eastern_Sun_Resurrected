@@ -1,14 +1,21 @@
 {
   "version": 1,
-  "name": "CollisionOverlap from the first frame",
-  "description": "missiles.txt CollisionOverlap=1 makes a missile hit a unit standing on the missile's own subtile. Stock D2R only runs that check after the missile has moved, so a missile created on top of a unit never hits it (the Thunderclaws bolt created on the struck monster). This removes that wait. Only rows with CollisionOverlap=1 are affected; use it on rows that also have LastCollide=1 or CollideKill=1.",
+  "name": "CollisionOverlap only hits what a missile spawns on",
+  "description": "missiles.txt CollisionOverlap=1 lets a missile hit a unit standing on the spot the missile was created on. The check runs once, on the missile's first frame, and the missile then moves and counts down its Range as usual. In stock D2R the check ran again on every frame that followed a move, never on the first frame, and a missile that survived the hit neither moved nor aged on that frame, so without LastCollide, NextHit or CollideKill it stayed on the target and hit it every frame until the target died, moved or was missed. No other column is needed for a row to be safe. Rows without LastCollide can still hit the same unit again while they fly through it, like any other missile. Activate does not delay this check. Only rows with CollisionOverlap=1 and a Vel are affected.",
   "patches": [
     {
-      "description": "Missile overlap check: drop the 'moved during the last update' requirement so it also runs on the missile's first frame.",
-      "op": "nop",
-      "rva": "0x466198",
-      "expected": "0F 84 67 01 00 00",
-      "size": 6
+      "description": "Overlap check (0x466140): run it only while the missile's age is 0 frames (0x3BB0F0, total minus remaining Range), instead of only after an update in which it moved.",
+      "op": "bytes",
+      "rva": "0x46618E",
+      "expected": "48 8B C8 E8 7A B6 F1 FF 85 C0 0F 84 67 01 00 00",
+      "bytes": "48 89 D9 E8 5A 4F F5 FF 85 C0 0F 85 67 01 00 00"
+    },
+    {
+      "description": "Missile update (0x463100): after an overlap hit the missile survives (result 1), go on with this frame's move, Range countdown and path collisions instead of returning. Any other result returns as before.",
+      "op": "bytes",
+      "rva": "0x46319F",
+      "expected": "48 81 C4 90 00 00 00 41 5D 5F 5E C3",
+      "bytes": "83 F8 01 74 07 EB AB 90 90 90 90 90"
     }
   ]
 }

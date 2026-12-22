@@ -1,0 +1,92 @@
+{
+    "dependencies": {
+        "particles": [
+            {
+                "path": "data/hd/vfx/particles/overlays/common/reincarnation/fx_reincarnation_burst.particles"
+            },
+            {
+                "path": "data/hd/vfx/particles/overlays/common/reincarnation/fx_reincarnation_beam.particles"
+            }
+        ],
+        "models": [
+            {
+                "path": "data/hd/vfx/meshes/fx_mesh_polar_disk_subdiv_vertalpharim.model"
+            }
+        ],
+        "skeletons": [],
+        "animations": [],
+        "textures": [
+            {
+                "path": "data/hd/vfx/textures/mask/T_FX_soft_glowcard.texture"
+            },
+            {
+                "path": "data/hd/vfx/textures/gradient/T_FX_reinburst_gradient.texture"
+            },
+            {
+                "path": "data/hd/vfx/Library/PopcornFXCore/Materials/DefaultTextures/Distort.texture"
+            }
+        ],
+        "physics": [],
+        "json": [],
+        "variantdata": [],
+        "objecteffects": [],
+        "other": []
+    },
+    "type": "OverlayDefinition",
+    "name": "reincarnation_burst",
+    "entities": [
+        {
+            "type": "Entity",
+            "name": "entity_root",
+            "id": 2613080147,
+            "components": []
+        },
+        {
+            "type": "Entity",
+            "name": "entity_ring",
+            "id": 2613080148,
+            "components": [
+                {
+                    "type": "VfxDefinitionComponent",
+                    "name": "entity_ring_VfxDefinition",
+                    "filename": "data/hd/vfx/particles/overlays/common/reincarnation/fx_reincarnation_burst.particles",
+                    "hardKillOnDestroy": false
+                },
+                {
+                    "type": "TransformDefinitionComponent",
+                    "name": "entity_ring_TransformDefinition",
+                    "position": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "orientation": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0,
+                        "w": 1.0
+                    },
+                    "scale": {
+                        "x": 1.3,
+                        "y": 1.3,
+                        "z": 1.3
+                    },
+                    "inheritOnlyPosition": true
+                }
+            ]
+        },
+        {
+            "type": "Entity",
+            "name": "entity_beam",
+            "id": 2613080149,
+            "components": [
+                {
+                    "type": "VfxDefinitionComponent",
+                    "name": "entity_beam_VfxDefinition",
+                    "filename": "data/hd/vfx/particles/overlays/common/reincarnation/fx_reincarnation_beam.particles",
+                    "hardKillOnDestroy": false
+                }
+            ]
+        }
+    ]
+}

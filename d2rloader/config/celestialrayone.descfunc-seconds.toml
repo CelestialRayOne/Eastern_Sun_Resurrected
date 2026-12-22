@@ -1,0 +1,48 @@
+# Descfunc Seconds
+#
+# Item tooltips show the itemstatcost.txt rows that use the descfunc below in
+# seconds with decimals, the way the bleed line shows its length. The stat
+# keeps counting frames (25 frames = 1 second), so item properties keep their
+# frame values. Only the tooltip text changes:
+#   stunlength 62 with "+%.2f Seconds Stun Length" shows +2.48 Seconds Stun Length
+#   stunlength 50 shows +2 Seconds Stun Length
+#
+# The row
+#   - descfunc: the number below. A group line works the same way through
+#     dgrpfunc, with dgrpstrpos, dgrpstrneg and dgrpstr2.
+#   - descstrpos: the string key of the text. descstrneg is the one for a
+#     negative value.
+#   - descstr2: optional. Its text is added after the line with a space, as
+#     with descfunc 19.
+#   - descval is not used: the number goes where the text's placeholder is.
+#
+# The text
+#   %d %i %u %o %x %X   whole seconds, the fraction dropped (62 frames show 2)
+#   %f %F %e %E %g %G   exact seconds without trailing zeros: %.2f shows 50
+#                       frames as 2, 62 as 2.48, 63 as 2.52
+#   %1$.2f              the same placeholder numbered, for a language that
+#                       writes it that way (1 is the only number)
+#   %%                  a percent sign
+#   Flags, width and precision work as in C: %+.2f, %.1f, %5.2f.
+#   Any other placeholder is copied as written.
+#
+# Ranges
+#   Views that show property ranges, such as the Chronicle, show both ends in
+#   seconds inside the game's own range text (string key
+#   ChronicleModifierRange), with the same placeholder. As in the game's other
+#   range lines, a + flag becomes one sign in front of the range, and when
+#   both ends are negative they show without their minus.
+#
+# Console command: descseconds (status and counters)
+
+[descfunc-seconds]
+
+# Master switch.
+enabled = true
+
+# The descfunc this plugin takes over. Every row that uses it changes, so
+# pick one no other row needs. No ESR row uses 25, 26 or 29.
+# Allowed: 1 to 5, 11 to 20, 22 to 26 and 29. The game adds more text to the
+# lines of 6 to 10 and 21 and sets 30 and 31 itself, and Skill Line Merge
+# takes over 27 and 28.
+descfunc = 26

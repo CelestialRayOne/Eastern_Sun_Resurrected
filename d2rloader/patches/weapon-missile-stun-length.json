@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Weapon missiles carry stunlength",
+  "description": "Missiles fired by skills with a skills.txt SrcDam (bows, crossbows, throwing) get the owner's stunlength stat (itemstatcost 66), the same way melee hits already do: scaled by SrcDam / 128, and only when the skill or missile has no stun of its own (EType stun). The code lives in the unused Revive server function, so no skills.txt row may use srvdofunc 58 while this patch is installed.",
+  "patches": [
+    {
+      "description": "Cave in SKILLS_SrvDo058_Revive (0x55E7E0), right after Revive's own prologue and stack cookie, which it keeps as its frame so stack unwinding stays valid. Copies the owner's elemental stats into the missile as before (0x3C08A0), then, when the missile's stun length (+0x64) is 0, sets it to the owner's stunlength x SrcDam / 128.",
+      "op": "bytes",
+      "rva": "0x55E806",
+      "expected": "4C 8B F2 48 8B F1 0F B6 89 06 01 00 00 41 8B D0 45 8B E1 45 8B F8 E8 6F 8F B3 FF 48 89 44 24 48 48 8B E8 45 85 FF 0F 84 03 04 00 00 0F B6 B8 12 01 00 00 40 84 FF 78 3E 0F B6 8E 06 01 00 00 E8 46 22 DA FF 48 8B",
+      "bytes": "89 F5 48 89 CB 48 89 D6 E8 8D 20 E6 FF 83 7B 64 00 75 1F 48 89 F1 BA 42 00 00 00 45 31 C0 E8 F7 67 D9 FF 0F AF C5 99 83 E2 7F 01 D0 C1 F8 07 89 43 64 48 81 C4 98 00 00 00 41 5F 41 5E 41 5D 41 5C 5F 5E 5D 5B C3"
+    },
+    {
+      "description": "Missile damage builder 0x3BF9B0, weapon branch (skill SrcDam set): the call that copies the owner's elemental stats (0x3C08A0) goes through the cave instead.",
+      "op": "call-rel32",
+      "rva": "0x3C04FA",
+      "expected": "E8 A1 03 00 00",
+      "targetRva": "0x55E7E0"
+    }
+  ]
+}

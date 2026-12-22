@@ -54,3 +54,200 @@ debug_log = false
 #   fires per blade. The game already lowers weapon durability on the first
 #   blade only. The bow and crossbow version of the skill is not affected.
 mirrored_blades_single_attack = true
+
+# -----------------------------------------------------------------------------
+# submissiles_inherit_damage_bonus: missiles spawned by a missile keep its
+# creation damage bonus
+#
+#   skills.txt srvdofunc 8 (Multiple Shot and every skill on that function)
+#   gives the missiles it fires calc5 as a damage bonus (damagepercent) when
+#   it creates them. The missiles those missiles spawn (missiles.txt
+#   SubMissile, HitSubMissile and the other spawning missile functions) were
+#   created without it, so the bonus stopped at the first missile.
+#
+#   With this on, every missile spawned by a missile with that bonus gets the
+#   same bonus, and so does everything those spawn in turn, down the whole
+#   chain. A procced skill on that function works exactly like a cast one. A
+#   different skill that one of those missiles makes its owner cast (a chance
+#   to cast on striking, for example) is its own cast and only gets its own
+#   bonus.
+#
+#   A missile whose damage the game takes from the missile that spawned it
+#   (missiles.txt SrcMissDmg) already carries the bonus that way and does not
+#   get it twice.
+submissiles_inherit_damage_bonus = true
+
+# -----------------------------------------------------------------------------
+# srvmissile_damage_bonus: a srvdofunc 8 skill's srvmissile gets calc5 too
+#
+#   Besides the missiles srvdofunc 8 fires (srvmissilea, srvmissileb), a skill
+#   can fire its skills.txt srvmissile, which the game creates without the
+#   calc5 bonus. With this on, a skill that ran srvdofunc 8 gives its
+#   srvmissile the same calc5 bonus, worked out the same way, even in a cast
+#   where srvdofunc 8 fired nothing. Procced casts included. A skill on the
+#   srvdofunc11_calc5_srvdofunc, srvdofunc26_calc5_srvdofunc or
+#   srvdofunc28_calc5_srvdofunc function counts as well, and so does a skill on
+#   srvdofunc 10, 17, 43 or 48 when that function's switch below is on. Skills
+#   on any other srvdofunc are not affected.
+#
+#   What the srvmissile spawns inherits the bonus too when
+#   submissiles_inherit_damage_bonus is on.
+#
+#   Off by default, which keeps the vanilla behavior.
+srvmissile_damage_bonus = true
+
+# -----------------------------------------------------------------------------
+# srvdofunc11_calc5_srvdofunc: a new skills.txt srvdofunc, srvdofunc 11 with
+# calc5 as a damage bonus
+#
+#   skills.txt srvdofunc 11 (Charged Strike) has no damage bonus of its own.
+#   This adds a new srvdofunc that works exactly like 11 and also gives every
+#   missile it fires (srvmissilea, or b or c with progressive charges) calc5 as
+#   a damage bonus (damagepercent) when it is created. Procced casts included.
+#   A row opts in by using this number in its srvdofunc column; a row with
+#   calc5 empty or 0 gets no bonus.
+#
+#   srvdofunc 11 itself is not changed, so rows on 11 that use calc5 for
+#   something else keep working.
+#
+#   What those missiles spawn inherits the bonus when
+#   submissiles_inherit_damage_bonus is on, and the skill's srvmissile gets it
+#   too when srvmissile_damage_bonus is on.
+#
+#   The number must be a free slot: 173 to 190 in D2R 3.3 (172 is the
+#   archaeology plugin's Mass Dig). 0 turns it off, the default.
+srvdofunc11_calc5_srvdofunc = 173
+
+# -----------------------------------------------------------------------------
+# srvdofunc10_calc5_damage_bonus: srvdofunc 10's damage bonus comes from calc5
+#
+#   skills.txt srvdofunc 10 (Guided Arrow) gives the missile it fires its calc1
+#   as a damage bonus (damagepercent). With this on, the bonus comes from calc5
+#   instead, like srvdofunc 8's, and calc1 is no longer read by the function.
+#   Every row on srvdofunc 10 is affected: move its calc1 formula to calc5.
+#
+#   What the missile spawns inherits the bonus when
+#   submissiles_inherit_damage_bonus is on, and the skill's srvmissile gets it
+#   too when srvmissile_damage_bonus is on.
+#
+#   Off by default, which keeps the vanilla behavior.
+srvdofunc10_calc5_damage_bonus = true
+
+# -----------------------------------------------------------------------------
+# srvdofunc17_calc5_damage_bonus: calc5 is a damage bonus for srvdofunc 17's
+# missiles
+#
+#   skills.txt srvdofunc 17 (calc1 missiles toward the target: Charged Bolt Mon,
+#   Firestorm and the like) has no damage bonus of its own. With this
+#   on, every missile it fires gets calc5 as a damage bonus (damagepercent)
+#   when it is created, the way srvdofunc 8 does. Procced casts included. A row
+#   with calc5 empty or 0 is unchanged. Every row on srvdofunc 17 is affected.
+#
+#   What those missiles spawn inherits the bonus when
+#   submissiles_inherit_damage_bonus is on, and the skill's srvmissile gets it
+#   too when srvmissile_damage_bonus is on.
+#
+#   Off by default, which keeps the vanilla behavior.
+srvdofunc17_calc5_damage_bonus = true
+
+# -----------------------------------------------------------------------------
+# srvdofunc43_calc5_damage_bonus: calc5 is a damage bonus for srvdofunc 43's
+# missiles
+#
+#   skills.txt srvdofunc 43 (missiles rained over the target area: Hailstorm,
+#   Holy Rain, Shock Web and the like) has no damage bonus of its own. With
+#   this on, every missile it fires gets calc5 as a damage bonus
+#   (damagepercent) when it is created, the way srvdofunc 8 does. Procced
+#   casts included. A row with calc5 empty or 0 is unchanged. Every row on
+#   srvdofunc 43 is affected, so a row that uses calc5 for something else gets
+#   that value as a damage bonus too.
+#
+#   What those missiles spawn inherits the bonus when
+#   submissiles_inherit_damage_bonus is on, and the skill's srvmissile gets it
+#   too when srvmissile_damage_bonus is on.
+#
+#   Off by default, which keeps the vanilla behavior.
+srvdofunc43_calc5_damage_bonus = true
+
+# -----------------------------------------------------------------------------
+# srvdofunc48_calc5_damage_bonus: calc5 is a damage bonus for srvdofunc 48's
+# missiles
+#
+#   skills.txt srvdofunc 48 (one missile toward the target per firing, with a
+#   delay between firings: Maelstrom Cascade, Conduit and the like) has no
+#   damage bonus of its own. With this on, every missile it fires gets calc5 as
+#   a damage bonus (damagepercent) when it is created, the way srvdofunc 8
+#   does. Procced casts included. A row with calc5 empty or 0 is unchanged.
+#   Every row on srvdofunc 48 is affected.
+#
+#   What those missiles spawn inherits the bonus when
+#   submissiles_inherit_damage_bonus is on, and the skill's srvmissile gets it
+#   too when srvmissile_damage_bonus is on.
+#
+#   Off by default, which keeps the vanilla behavior.
+srvdofunc48_calc5_damage_bonus = true
+
+# -----------------------------------------------------------------------------
+# srvdofunc28_calc5_srvdofunc: a new skills.txt srvdofunc, srvdofunc 28 with
+# calc5 as a damage bonus
+#
+#   skills.txt srvdofunc 28 fires the skill's srvmissilea once and has no
+#   damage bonus of its own. This adds a new srvdofunc that works exactly like
+#   28 and also gives that missile calc5 as a damage bonus (damagepercent) when
+#   it is created. Procced casts included. A row opts in by using this number
+#   in its srvdofunc column; a row with calc5 empty or 0 gets no bonus.
+#
+#   srvdofunc 28 itself is not changed, so rows on 28 that use calc5 for
+#   something else keep working.
+#
+#   What the missile spawns inherits the bonus when
+#   submissiles_inherit_damage_bonus is on, and the skill's srvmissile gets it
+#   too when srvmissile_damage_bonus is on.
+#
+#   The number must be a free slot, and not one another new srvdofunc here
+#   uses: 173 to 190 in D2R 3.3 (172 is the archaeology plugin's Mass Dig). 0
+#   turns it off, the default.
+srvdofunc28_calc5_srvdofunc = 174
+
+# -----------------------------------------------------------------------------
+# srvdofunc26_calc5_srvdofunc: a new skills.txt srvdofunc, srvdofunc 26 with
+# calc5 as a damage bonus
+#
+#   skills.txt srvdofunc 26 (Chain Lightning) fires the skill's srvmissilea
+#   once, with calc1 as its number of hits, and has no damage bonus of its
+#   own. This adds a new srvdofunc that works exactly like 26 and also gives
+#   that missile calc5 as a damage bonus (damagepercent) when it is created.
+#   Procced casts included. A row opts in by using this number in its
+#   srvdofunc column; a row with calc5 empty or 0 gets no bonus.
+#
+#   srvdofunc 26 itself is not changed, so rows on 26 that use calc5 for
+#   something else keep working.
+#
+#   Every jump of the missile inherits the bonus when
+#   submissiles_inherit_damage_bonus is on, and the skill's srvmissile gets it
+#   too when srvmissile_damage_bonus is on.
+#
+#   The number must be a free slot, and not one another new srvdofunc here
+#   uses: 173 to 190 in D2R 3.3 (172 is the archaeology plugin's Mass Dig). 0
+#   turns it off, the default.
+srvdofunc26_calc5_srvdofunc = 175
+
+# One plugin log line per missile given a bonus by any of the settings above:
+# the missile, the missile or skill it came from and the bonus. For testing;
+# it is noisy in combat.
+submissiles_debug_log = false
+
+# -----------------------------------------------------------------------------
+# resistance_floor: how far below 0 a resistance can go
+#
+#   The game counts every resistance below -100 as -100, so negative resistance
+#   at most doubles a hit. This moves that limit, for every unit and every
+#   damage type: with -1000, a unit at -400 fire resistance takes 5 times the
+#   fire damage of a hit. Cold, freeze and poison length follow the same limit.
+#
+#   Monster Display shows resistances with the same limit. The player's
+#   character sheet has a limit of its own, which the static patch
+#   esr-resistance-floor-minus-1000-player-display.json moves.
+#
+#   -1000 to -100. -100 is the game's own limit and turns this off.
+resistance_floor = -1000

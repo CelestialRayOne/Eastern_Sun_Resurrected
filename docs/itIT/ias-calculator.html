@@ -4,22 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tabella dei fotogrammi · Eastern Sun Resurrected</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/font.css">
 <style>
 :root{
   --bg:#16120e; --panel:#1f1a14; --panel2:#272019; --rule:#3d3327;
   --ink:#ded3bc; --dim:#9a8d76; --faint:#6b6152;
   --gold:#d0a75f; --azure:#7a8fd8; --rust:#b4603f;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
-  --body:'Inter',system-ui,sans-serif;
-  --disp:'IM Fell English SC',Georgia,serif;
+  --mono:var(--font);
+  --body:var(--font);
+  --disp:var(--font-title);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
-  background:var(--bg); color:var(--ink); font-family:var(--body);
+  background:var(--bg); color:var(--ink); font-family:var(--body); font-size-adjust:var(--font-adjust);
   font-size:15px; line-height:1.5;
   background-image:radial-gradient(ellipse 120% 80% at 50% -10%,#241d16 0%,transparent 60%);
   min-height:100vh;
@@ -28,11 +27,11 @@ body{
 
 header{border-bottom:1px solid var(--rule);padding-bottom:22px;margin-bottom:30px}
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
-h1{font-family:var(--disp);font-size:clamp(30px,5vw,46px);font-weight:400;margin:.18em 0 .1em;letter-spacing:.01em}
+h1{font-family:var(--disp);font-size-adjust:var(--font-title-adjust);font-size:clamp(30px,5vw,46px);font-weight:400;margin:.18em 0 .1em;letter-spacing:.01em}
 .sub{color:var(--dim);max-width:60ch;font-size:14px}
 
 .grid{display:grid;grid-template-columns:308px 1fr;gap:30px;align-items:start}
-@media(max-width:880px){.grid{grid-template-columns:1fr}}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:3px}
 .panel>h2{
@@ -50,7 +49,7 @@ select,input{
 }
 select:focus,input:focus{outline:2px solid var(--azure);outline-offset:1px;border-color:transparent}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{opacity:.35}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .hint{font-size:11px;color:var(--faint);margin-top:5px;line-height:1.45}
 /* weapon search fields, as on the Drop Finder */
 .cwrap{position:relative;display:block}
@@ -98,6 +97,7 @@ tbody tr:last-child td{border-bottom:none}
 .cell{padding:9px 16px;position:relative;z-index:1}
 td:first-child .cell{text-align:left}
 td .cell{text-align:right}
+@media(max-width:480px){thead th{padding:9px 6px;letter-spacing:.03em}.cell{padding:9px 6px}}
 tbody tr{position:relative}
 tbody tr td:first-child{position:relative}
 .fill{position:absolute;inset:0;background:rgba(208,167,95,.09);z-index:0;pointer-events:none}
@@ -117,7 +117,7 @@ tr.unreach .req,tr.unreach .fpa{color:var(--faint)}
 footer{margin-top:44px;border-top:1px solid var(--rule);padding-top:18px;font-size:11.5px;color:var(--faint);line-height:1.65}
 footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
 .backbar{margin:0 0 28px 0}
-.backbtn{display:inline-flex;align-items:center;gap:12px;font-family:var(--disp);font-size:20px;
+.backbtn{display:inline-flex;align-items:center;gap:12px;font-family:var(--disp);font-size-adjust:var(--font-title-adjust);font-size:20px;
   letter-spacing:1px;color:var(--gold);text-decoration:none;padding:16px 28px;border:1px solid var(--rule);
   border-radius:10px;background:linear-gradient(180deg,var(--panel2),var(--panel));
   box-shadow:0 2px 12px rgba(0,0,0,.35),inset 0 0 30px rgba(120,70,20,.10);
@@ -256,7 +256,7 @@ footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
   <p id="ww-esr"><b style="color:var(--dim)">Turbine colpisce sul tuo fotogramma d'attacco.</b> Il tempo tra i colpi di Turbine parte dal fotogramma su cui andrebbe a segno il tuo attacco normale: il fotogramma d'attacco della tua animazione d'attacco per l'arma impugnata. Eastern Sun lo allunga del 70% e lo riproduce a un ritmo proprio di Turbine,
   <code>floor(256 × AttackFrame × 170 ÷ 100 ÷ floor(AnimationSpeed × rate ÷ 100))</code>. Questo ritmo conta per intero la velocità d'attacco aumentata, attenuata come al solito, ma la velocità d'attacco base, il modificatore di velocità dell'arma e i rallentamenti solo al 50% del loro valore. Si ferma a 300 sia da trasformato sia no, non subisce mai la penalità di sequenza di −30, e nessuna configurazione scende sotto i 6 fotogrammi tra un colpo e l'altro. L'animazione deriva dalla classe dell'arma, quindi le spade a due mani restano cadenzate sulla loro animazione a una mano. Il primo colpo arriva al primo fendente della rotazione, pochi fotogrammi dopo l'inizio, e poi ne arriva uno a ogni intervallo.</p>
   <p><b style="color:var(--dim)">Forme bestiali.</b> La trasformazione non ti dà il numero di fotogrammi della forma. Il motore riscala il ritmo in base al rapporto tra i fotogrammi della forma e quelli umani, quindi <b>le tue soglie sono quelle umane per l'arma che impugni</b>, con un fotogramma di arrotondamento, che la tabella calcola esattamente. Ciò che la trasformazione offre davvero è un tetto più alto: il limite di velocità sale da 175 a 250, quindi la velocità d'attacco continua a rendere ben oltre il punto in cui non conta più senza trasformazione.</p>
-  <p><b style="color:var(--dim)">Strafe</b> riavvolge l'animazione dopo ogni freccia fino a
+  <p><b style="color:var(--dim)">Tiro a Raffica</b> riavvolge l'animazione dopo ogni freccia fino a
   <code>releaseFrame × (100 − Param6) ÷ 100</code>, quindi ogni tiro dopo il primo riproduce solo la parte restante. ESR usa ovunque Param6 = 15.</p>
   <p><b style="color:var(--dim)">Sequenze.</b> Frenesia, i colpi a carica, Fendente e Lame specchiate usano sequenze fisse compilate nel gioco invece di una semplice animazione, con una voce per classe d'arma. Una sequenza subisce la penalità di sequenza di −30 e conta i suoi passi fino a zero, il che la rende più lunga di un fotogramma rispetto a un'animazione semplice della stessa durata. Frenesia ha 17 passi e colpisce al passo 5 con la mano principale e al passo 10 con la secondaria. Un colpo a carica ha 12 passi e colpisce al passo 7; con un artiglio in ogni mano diventa di 16 passi, con un artiglio che colpisce al passo 7 e l'altro al passo 11. Fendente e Lame specchiate riproducono fotogrammi dell'animazione di lancio come attacco, da 16 a 22 passi a seconda dell'arma, quindi li accelera la velocità d'attacco, non quella di lancio.</p>
 <p><b style="color:var(--dim)">Chi può impugnare due armi.</b> Solo il Barbaro e l'Assassina. L'Assassina abbina artigli e nient'altro. Il Barbaro abbina qualsiasi arma a una mano e anche le spade a due mani contrassegnate come
@@ -267,7 +267,7 @@ footer code{font-family:var(--mono);color:var(--dim);font-size:11px}
   <p>Fotogrammi base e velocità di animazione vengono letti da questo file della build: <code>animdata.txt</code>; i modificatori di velocità delle armi da <code>weapons.txt</code>. I valori non coincideranno con i calcolatori del gioco originale dove Eastern Sun ha modificato le tabelle.</p>
 </footer>
 </div>
-<script src="../ias-calculator-data.js?v=91c04f4cc00d"></script>
+<script src="../ias-calculator-data.js?v=41a17a8238cb"></script>
 <script>(function(){
   var D = window.__DATA__;
   var $ = function(id){ return document.getElementById(id); };

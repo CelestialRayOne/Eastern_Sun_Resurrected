@@ -6,16 +6,101 @@
 #==============================================================================
 
 [d2rcore.game_rules]
+# Set the lowest chance to hit. Range: 0 to 100. Default: 5.
+hit_chance_min_percent = 0
+
+# Set the highest chance to hit. Range: 0 to 100. Default: 95.
+hit_chance_max_percent = 100
+
+# Keep this percent of block chance while running. Range: 0 to 100. Default: 33, which divides the chance by three.
+running_block_percent = 100
+
+# Keep this percent of defense while running. Range: 0 to 100. Default: 0, which skips the hit roll for melee attacks on a running player.
+running_defense_percent = 100
+
+# Limit the chance for Avoid to work. Range: 0 to 100. Default: 100.
+avoid_chance_max_percent = 75
+
+# Limit the chance for Dodge to work. Range: 0 to 100. Default: 100.
+dodge_chance_max_percent = 75
+
+# Limit the chance for Evade to work. Range: 0 to 100. Default: 100.
+evade_chance_max_percent = 75
+
+# The most items a monster can drop in one roll. Use 1 to 99.
+monster_drop_item_cap = 50
+
+# Reduce Magic Find for Unique rolls. Use 0 to 2147483647. Zero turns the reduction off.
+magic_find_unique_factor = 250
+
+# Reduce Magic Find for Set rolls. Use 0 to 2147483647. Zero turns the reduction off.
+magic_find_set_factor = 500
+
+# Reduce Magic Find for Rare rolls. Use 0 to 2147483647. Zero turns the reduction off.
+magic_find_rare_factor = 600
+
+# Limit the offline /players command. Use 1 to 8.
+players_command_max = 8
+
+# Limit the count for the monster life bonus, including the count from a Terror Zone.
+# Use 0 to 2147483647. Zero keeps the game's count.
+monster_life_players_max = 0
+
+# Limit the count for the monster experience bonus, including the count from a Terror Zone.
+# Use 0 to 2147483647. Zero keeps the game's count.
+monster_experience_players_max = 0
+
+# Scale the random monster density of each level. Use 0 to 1000 percent.
+monster_density_percent = 100
+
+# Scale the champion and unique pack thresholds. Use 0 to 1000 percent.
+unique_pack_count_percent = 100
+
+# Set how long Baal waits before his next wave. Use 0 to 32767 frames.
+baal_wave_delay_frames = 250
+
+# Limit the offers placed in a gamble inventory. Use 1 to 100.
+gamble_offer_max = 20
+
 # Use the Aura Enchanted rules from version 3.1 or 3.2.
 # "3.1" Bind Demon pets: Might, Holy Fire, Blessed Aim, Holy Freeze, Conviction, Fanaticism, or Holy Shock.
 # "3.2" Bind Demon pets: Concentration, Vigor, Thorns, Holy Freeze, or Fanaticism.
-aura_enchanted_selection = "3.2"
+aura_enchanted_selection = "3.1"
 
 # Choose the Cursed proc rule used when Bind Demon converts a monster.
 # "3.1" converted Cursed demons use MonUMod row 34: 75% chance to cast Amplify Damage.
 # "3.2" converted Cursed demons use MonUMod row 35: 5% chance to cast Amplify Damage.
-bind_demon_curse_selection = "3.2"
+bind_demon_curse_selection = "3.1"
 
+
+# Set the most gold that each shared stash tab can hold while this mod is active.
+# Valid values are 1 to 2147483647. The standard game uses 2500000.
+shared_stash_gold_per_tab = 2000000000
+
+# Let a percent stat on an item count when the item itself has no base value of its target stat.
+# true applies to ItemStatCost stats with op 1, and to stats with op 13 that change
+# physical damage (min, max, secondary, and throw damage). false uses the standard game rule.
+# item_percent_stat_fix = true
+
+# Set the most sockets Larzuk can add to a Magic item. Valid values are 1 through 4.
+# The item can still have a lower limit. Larzuk rolls from 1 through the effective limit.
+# larzuk_magic_socket_cap = 2
+
+# Keep the D2R 3.4 regeneration timing for poison, burn, and other damage to monsters.
+# Set false to restore the timing before D2RLoader 1.4.0. Requires restarting D2RLoader.
+# retail_34_regeneration = true
+
+# Set the most gold that a character can carry for each level while this mod is active.
+# Valid values are 0 to 338933. 0 uses the standard game rule of 10000 for each level.
+carried_gold_limit = 338933
+
+# Set the most gold that the personal stash can hold while this mod is active.
+# Valid values are 0 to 33554431. 0 uses the standard game limit of 2500000.
+personal_stash_gold_limit = 33554431
+
+# Set the percent of the gold that a character loses at death while this mod is active.
+# Valid values are -1 to 100. -1 uses the standard game rule: 1 percent for each level, at most 20 percent.
+# death_gold_loss_percent = -1
 [d2rcore.automap]
 # Show the current area name on the automap.
 show_area_name = true
@@ -41,21 +126,28 @@ show_current_mod = true
 
 [d2rcore.items]
 # Show socket counts on normal and superior items on the ground.
-show_ground_sockets = false
+show_ground_sockets = true
 
 # Set the maximum number of floor item labels shown at once.
 # 32 is vanilla. The maximum is 128.
-floor_item_display_limit = 32
+# floor_item_display_limit = 64
 
 # Show item levels on weapons, armor, rings, amulets, charms, and jewels.
 display_item_levels = false
 
 # Hold Ctrl or the controller’s right trigger to see the possible stat rolls for an item.
-item_stat_ranges = true
+# item_stat_ranges = true
 
 # Show the highest number of sockets each item can have.
-maximum_sockets = true
+# maximum_sockets = true
 
+
+# Place monster drops on nearby walkable ground when the death tile is blocked.
+# Set false to use the game's original drop placement.
+# relocate_blocked_monster_drops = true
+
+# Show possible item rolls without holding a button when item_stat_ranges is true.
+# item_stat_ranges_always = false
 [d2rcore.player]
 # Allow the built-in stat and skill reset shortcut.
 # Alt + click stat points to use it.
@@ -65,16 +157,45 @@ enable_respec = true
 # Keep the Toggle Renderer keybind available while playing a RotW character.
 always_enable_rotw_legacy_graphics_keybind = false
 
+# Drop the old mercenary's equipment near you when you hire a replacement.
+# Cancel the hire if the equipment cannot be placed safely.
+drop_mercenary_equipment_on_hire = true
+
+
+# Let players choose a custom character model when they create a character.
+# When this is false, D2RLoader shows only the normal class models,
+# and it does not load the models in the game folder.
+# A restart is needed after a change.
+# custom_character_models = true
 [d2rcore.stash]
 # Add more shared stash tabs after the vanilla tabs.
-# The Options slider caps this at 200 unless the saved value is higher.
 # The maximum is 995 additional tabs (1,000 total in RotW).
-# Retail D2R may crash with more than about 500 shared stash tabs.
-add_shared_tabs = 0
+add_shared_tabs = 995
 
 # Set the material stack limit for the advanced stash.
 # 99 is vanilla. The maximum is 255.
 set_materials_limit = 255
+
+# Use carried and personal-stash gold first, then shared gold for payments.
+# This applies to shopping, stock refresh, gambling, repairs, mercenary hire, and revival.
+use_shared_gold_for_payments = true
+
+[d2rcore.shop]
+# Let players replace a vendor's stock, including items sold to that vendor.
+# The host sets these options for the next game.
+stock_refresh_enabled = true
+
+# Set the base gold price per refresh. Both prices at 0 make refresh free.
+stock_refresh_price = 100
+
+# Add this much gold per character level when the player opens Trade.
+# The total price cannot exceed 2500000 gold. The maximum per level is 25000.
+stock_refresh_price_per_level = 100
+
+[d2rcore.monster_hud]
+# Show exact life, level, auras, and resistances on the monster health bar.
+# Off: ESR uses its own monster display plugin.
+enabled = false
 
 #==============================================================================
 # D2RLoader settings
@@ -91,7 +212,7 @@ default_mod = "Eastern_Sun_Resurrected"
 # Add game arguments every time D2RLoader launches the game.
 # Example: launch_arguments = "-w -txt"
 # Use default_mod above for mods. -mod is not allowed here.
-launch_arguments = ""
+launch_arguments = "-txt"
 
 # Skip the title screen.
 skip_title_screen = false
@@ -101,11 +222,25 @@ skip_title_screen = false
 show_tcpip_button = false
 
 # Check d2rloader.net for a newer D2RLoader release.
-check_for_updates = true
+check_for_updates = false
 
 # Generate a new map layout each time you load an offline character.
 # Turn this off to keep each character's current map layout.
 always_generate_new_maps = false
+
+# Keep one map layout for each difficulty of an offline character.
+# Without it, the game keeps only the map of the last played difficulty, so a
+# change of difficulty makes a new map. The layouts are kept in the character's
+# .d2rl file, which an older D2RLoader cannot read while it keeps layouts.
+# always_generate_new_maps wins when both are on.
+keep_maps_per_difficulty = false
+
+# Show cast shadows on models that use a custom shader, for example converted models.
+# "model" uses the choice of the model author.
+# "on" always shows them.
+# "off" hides them when the model includes a shader version without cast shadows.
+# The change applies the next time the models load, for example after a restart.
+custom_shader_cast_shadows = "model"
 
 # Set the in-game text/UI language.
 # Leave empty to use the game's normal language setting.
@@ -159,6 +294,17 @@ shared_stashes = true
 
 [d2rloader.advanced]
 
+# Memory capacity for HD entities, including missiles and visual effects.
+# The default keeps the native 70 MiB pool. Larger values reserve more memory.
+# Use 70..2040. For example, 256 reserves 256 MiB. Restart after a change.
+entity_pool_mb = 256
+
+# Number of HD models that the game makes room for at startup.
+# The default keeps the native 2750. Raise it for a mod that loads more models.
+# Without it, the game reports an assert before it adds room.
+# Use 2750..65535. Restart after a change.
+model_cache_capacity = 2750
+
 # TCP port used for both hosting and joining TCP/IP games.
 # Players joining a non-default port must configure the same value.
 game_port = 4000
@@ -174,7 +320,7 @@ hosting_check = true
 # These come from the game's shared D2RLoader folders:
 # "<game>\d2rloader\plugins"
 # "<game>\d2rloader\patches"
-allow_global_extensions = true
+allow_global_extensions = false
 
 # Allow D2RLoader plugins and patches included with the active mod.
 # These come from the mod's own D2RLoader folders:
@@ -182,9 +328,19 @@ allow_global_extensions = true
 # "<game>\mods\<mod>\d2rloader\patches"
 allow_mod_extensions = true
 
+# Ask before D2RLoader loads plugins and patches that come with a mod.
+# D2RLoader asks again when those files change. The global folders above never ask.
+# Set false to load mod plugins and patches without asking.
+ask_before_mod_extensions = true
+
+# Mod folders that D2RLoader trusts without asking, for example your own mod
+# while you develop it. D2RLoader does not check the files of these mods.
+# For example: ["MyDevMod"]. "Always allow this mod" in the prompt adds names here.
+trusted_mods = []
+
 # Write a diagnostic minidump with crash reports.
 # Enable only when reporting a reproducible crash or when asked by a developer.
-write_crash_dumps = false
+write_crash_dumps = true
 
 #==============================================================================
 # Developer settings
@@ -192,15 +348,15 @@ write_crash_dumps = false
 # For mod authors and developers.
 #==============================================================================
 
+# Stop global plugins and patches from loading.
+# Mod plugins and patches are still controlled by allow_mod_extensions.
+# suppress_global_extensions = false
 [d2rloader.developer]
 
 # Enable the developer console.
 # Press Ctrl + ` in-game to open it.
 # Type debug_mode to enable debug tools.
 # You can also launch with -debug_mode to start in debug mode.
-# Saved cheat settings apply only while debug mode is enabled.
-# Turning debug mode off clears these active toggles.
-# Turning it on again reloads your saved cheat settings.
 enable_console = true
 
 # Show a dialog when D2RLoader captures an assert.
@@ -212,7 +368,7 @@ assert_dialog_mode = false
 
 # Enable developer logging.
 # This controls all log categories below.
-enabled = false
+enabled = true
 
 # Log all of Blizzard's built-in diagnostic messages.
 # Can get noisy, can be useful while developing a mod though.
@@ -230,7 +386,7 @@ json_resources = false
 widget_panels = false
 
 # Log Excel/TXT data table loading and successful per-table compilation rows.
-excel_files = false
+excel_files = true
 
 # Normal logs summarize successful TXT-to-BIN compilation by source.
 # Log successful BIN compatibility checks and detailed compiler output.
@@ -248,16 +404,13 @@ chat_messages = false
 # Log model instance creation.
 models = false
 
-# Log plugin and memory-patch discovery details plus multiplayer fingerprint component hashes.
+# Log plugin and memory-patch discovery paths, filenames, ids, API versions, and flags.
 extension_details = false
 
 # Log saved-character environment detection, compatibility badges, and sidecar writes.
 character_environment = false
 
 # Log archive/mod-overlay mounting details and embedded/MPQ resource manifests.
-# Includes storage selection, working directory, path checks, and mount timing.
-# Failed CASC mounts always log the native error and path checks, even when
-# developer logging is disabled. File probes only request read access.
 archive_mounts = false
 
 # Log startup decisions for fetching required CASC data.
@@ -271,3 +424,45 @@ casc_fetch_decisions = false
 # Other CASC diagnostics are written to d2rloader.log.
 # Very noisy. Enable only while troubleshooting missing files.
 casc_files = false
+
+[d2rcore.fonts]
+# Register custom fonts for this mod.
+# Names become D2WinFontFace values.
+# Paths are relative to data/hd/ui/fonts.
+# Fonts placed directly in data/hd/ui/fonts are also registered by filename.
+# MyFont = "MyFont.ttf"
+
+[d2rcore.save_format]
+# Choose how this mod saves characters and shared stashes.
+# "retail" is the default. It uses D2R's normal save format.
+# "extended" can save the higher IDs used by larger mod tables:
+# - SetItems, UniqueItems and ItemStatCost: IDs 0 to 32767.
+# - MagicPrefix, MagicSuffix, AutoMagic, RarePrefix and RareSuffix:
+#   up to 32768 rows per table.
+# - Item skill bonuses, auras, charges and chance-to-cast effects:
+#   skill IDs 0 to 32767. Skill level limits still apply.
+#
+# Extended character saves can be up to 1 MiB (1,048,576 bytes).
+# D2R without D2RLoader cannot load extended characters (.d2s)
+# or shared stashes (.d2i). Keep this setting on "extended" to load
+# them in D2RLoader. Switching to "retail" does not convert these saves.
+mode = "extended"
+
+[d2rloader.plugins]
+# Activate enabled plugins in this order. Use each plugin's stable id, not its DLL name.
+# "*" keeps every unlisted plugin in the normal mod-then-global order at that position.
+# Without "*", unlisted plugins activate after the listed ids.
+# load_order = ["d2rl-charm-inv", "*", "other-plugin-id"]
+
+[d2rcore.gold]
+# Change automatic gold pickup. The game's Auto Gold Pickup option must also be on.
+enabled = true
+# Radius percentage: 8 is vanilla, 100 is the maximum. Valid range: 1-100.
+pickup_range_percent = 15
+# Pick up gold while standing still or casting.
+stationary_pickup = true
+# Advanced stationary delays, in milliseconds. Valid range: 0-2000.
+stationary_just_dropped_delay_ms = 15
+stationary_default_delay_ms = 5
+# Wait before another direct request for the same gold pile. Valid range: 25-2000.
+direct_pickup_retry_cooldown_ms = 25

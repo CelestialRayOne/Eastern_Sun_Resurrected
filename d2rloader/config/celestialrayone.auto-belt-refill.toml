@@ -1,0 +1,148 @@
+# celestialrayone.auto-belt-refill
+#
+# Auto Belt Refill
+#   Keeps the potion belt filled from the inventory. Original plugin by
+#   jaycachou-svg (github.com/jaycachou-svg/auto-belt-refill), ported to
+#   Eastern Sun Resurrected with the author's approval.
+#
+#   Two ways to refill:
+#     - Manual: press the Refill Belt key (or type belt-fill in the console)
+#       and every empty belt slot is refilled from the inventory.
+#     - Automatic (auto_refill = true): a slot is refilled as soon as its item
+#       is used, right after entering a game, and when items the belt wants
+#       land in the inventory while the belt has room for them.
+#   Refills use the game's own shift-click move, so they follow the game's
+#   belt rules. Only the main inventory is used, never the stash or the cube.
+#
+# Column memory
+#   Each belt column remembers what it refills: an ordered list of item codes,
+#   tried left to right. A column only ever receives items from its list.
+#   The list comes from:
+#     - the [column1] to [column4] sections below, when consumables is set;
+#     - otherwise the column learns it in game: put an item into the column's
+#       bottom row (the hotkey row, keys 1 to 4), or press the Snapshot Belt
+#       Columns key. The column then refills that item's whole family (see
+#       [families]), or only that exact item when it is in no family.
+#   Taking items out (drinking, moving, dropping, selling) never changes a
+#   column's memory. A column that runs completely empty keeps its memory and
+#   is refilled again once an item lands in its bottom row. Learned memories
+#   reset when you enter a new game.
+#
+# Families
+#   Items of one family refill each other in the order listed (best first),
+#   and the game keeps each family in its own belt column: shift-click,
+#   picking items up and refills never put an item of one family on top of
+#   another family. So a Greater Elixir of Luck column only ever gets Luck
+#   elixirs, never Speed. Items in no family keep the game's own belt rule
+#   (same item type in a column).
+#
+# Hotkeys
+#   There are no default keys. Bind "Refill Belt" and "Snapshot Belt Columns"
+#   in Options > Controls (Auto Belt Refill section), or set fill_key and
+#   snapshot_key below. A binding made in game is kept by the game and wins
+#   over this file.
+#
+# Console (Ctrl + `)
+#   belt-fill      refill every empty belt slot now
+#   belt-snapshot  re-learn every column from its bottom row
+#   belt-reset     forget the learned memories (configured columns stay)
+#   belt-policy    each column's memory next to what the belt holds
+#   belt-config    the settings read from this file
+#   belt-scan      writes the belt, inventory and worn items to the log
+#   belt-watch     hook counters since the last belt-watch
+#   belt-verify    re-checks the game code the plugin relies on
+#   belt-place     diagnostics: belt-place <slot 0-15> [code] moves one
+#                  inventory item into the belt
+#
+# Changes to this file are read when the plugin loads. Restart the game after
+# editing. Refills need a single player or TCP/IP host game. This is a Shared
+# plugin: TCP/IP clients need it too.
+# Built for D2RLoader 1.4.1 beta (Diablo II: Resurrected 3.3). On any other
+# build the byte checks fail and the plugin loads without changing the game.
+
+[general]
+# Master switch. false loads the plugin without touching the game.
+enabled = true
+
+# Manual refill key, for example fill_key = "F9". "" = no key.
+# Accepted: "F1" to "F24", "0" to "9", "a" to "z", "space", "insert",
+# "delete", "home", "end", "pageup", "pagedown".
+fill_key = ""
+
+# Snapshot key: re-learns every column from its bottom row, for example
+# snapshot_key = "F8". "" = no key.
+snapshot_key = ""
+
+# Automatic refill. false = refills only on the fill key or belt-fill.
+auto_refill = true
+
+# How often automatic refill looks at the belt, in frames (60 frames are
+# 1 second). Smaller reacts faster. 2 to 360; values outside are clamped.
+auto_poll_frames = 15
+
+# Order in which a learned column tries its family. true = as listed in
+# [families] (best first), false = reversed (weakest first). Lists set in the
+# column sections are always used as written.
+prefer_large = true
+
+# Diagnostics: detailed lines in the plugin log (every slot, memory change and
+# refill request). Keep false for normal play.
+debug_logs = false
+
+# -----------------------------------------------------------------------------
+# Families
+#
+# name = ["code", "code", ...], best first, up to 8 codes. The name is only a
+# label. A code can be in one family only. Delete a family's line to give its
+# items the game's own belt rule back.
+[families]
+healing       = ["hp5", "hp4", "hp3", "hp2", "hp1"]
+mana          = ["mp5", "mp4", "mp3", "mp2", "mp1"]
+# Flask of Renewal, then Full Rejuvenation, then Rejuvenation.
+rejuvenation  = ["po3", "rvl", "rvs"]
+# Every elixir type is its own family: the Greater Elixir first, then the
+# regular one.
+attributes    = ["18p", "01p"]
+skill         = ["19p", "02p"]
+phasing       = ["20p", "03p"]
+shielding     = ["21p", "04p"]
+slaughter     = ["22p", "05p"]
+knowledge     = ["23p", "06p"]
+speed         = ["24p", "07p"]
+luck          = ["25p", "08p"]
+steal         = ["26p", "09p"]
+deadly_crits  = ["27p", "10p"]
+quickness     = ["28p", "11p"]
+absolution    = ["29p", "12p"]
+potency       = ["30p", "13p"]
+giant         = ["31p", "14p"]
+feline        = ["32p", "15p"]
+gorilla       = ["33p", "16p"]
+raven         = ["34p", "17p"]
+reincarnation = ["35p"]
+
+# -----------------------------------------------------------------------------
+# Columns (column1 is the leftmost)
+#
+# consumables = a fixed refill list for the column, tried left to right.
+#   [] = the column learns in game (see Column memory above).
+# locked = true: the column keeps exactly its list; items placed in it and the
+#   snapshot key no longer change it. The game offers an item to the leftmost
+#   column that can take it first: a locked column that does not list the item
+#   refuses it, and the item then never reaches a column further right that
+#   wants it. Keep locked columns stocked, or leave them unlocked.
+[column1]
+consumables = []
+locked = false
+
+[column2]
+consumables = []
+locked = false
+
+[column3]
+consumables = []
+locked = false
+
+[column4]
+consumables = []
+locked = false

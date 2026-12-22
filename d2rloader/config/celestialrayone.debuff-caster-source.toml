@@ -1,0 +1,38 @@
+# Debuff Caster Source
+#
+# Server side. missiles.txt pSrvHitFunc 21 puts a skill's aurastate on the
+# unit a missile hits and writes the skill's aurastat1-6 onto it. ESR's
+# stacking debuffs apply through it: Endlesshail Debuff, Witchwild String
+# Debuff and every other srvdofunc 28 row with srvmissilea
+# increasingdebuffmonuber, through its increasingdebuffmonuberbolt missile.
+#
+# The game evaluates those aurastatcalc1-6 on the unit that was hit, so
+# stat(), skill() and every other function in them read the target. That is
+# what lets a debuff count its own stacks:
+#
+#   min(50,(stat('endlesshail'.accr)+1))
+#
+# With this plugin on, sksrc() in those aurastatcalcs reads the CASTER, the
+# unit that owns the missile. Everything else keeps reading the target, so
+# one formula can use both:
+#
+#   -stat('endlesshail'.accr)*sksrc('X'.clc1)/10
+#
+#   stat('endlesshail'.accr)   the stack count on the monster
+#   sksrc('X'.clc1)            calc1 of skills.txt row X, evaluated on the
+#                              caster, so every stat() in it reads the caster
+#
+# The caster does not need to have skill X. X's calcs run at the caster's
+# level in X, 0 when the caster does not have it. sksrc('X'.lvl) is the
+# caster's level in X.
+#
+# auralencalc (the duration) is already evaluated on the caster by the game
+# and is not touched. Nothing changes when the caster is the target.
+#
+# Console command: debuffcastersource (status and counters)
+# Log: d2rloader\logs\celestialrayone.debuff-caster-source.log
+
+[debuff_caster_source]
+
+# Master switch. false leaves the game completely vanilla.
+enabled = true

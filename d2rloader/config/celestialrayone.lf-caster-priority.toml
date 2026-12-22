@@ -76,3 +76,29 @@ bolt_count = 1
 # Require the caster to be within the hit's range of the impact point.
 # false redirects the bolt no matter how far away the caster is.
 require_caster_in_range = true
+
+# ---------------------------------------------------------------------------
+# Part 3: bolt count from calc6
+# ---------------------------------------------------------------------------
+# New pSrvHitFunc and pCltHitFunc numbers that work exactly like 20 and 25,
+# except where the bolt count comes from: the skill's calc6 instead of
+# calc1, for skills whose calc1 already does something else (srvdofunc 8's
+# number of missiles, for example). sHitPar2 (cHitPar2 on the client) still
+# sets the count when it is above 0, the range still comes from sHitPar1
+# (cHitPar1) or the skill's aurarangecalc, and bolt sync and caster return
+# cover these rows like rows on 20.
+#
+# A missiles.txt row uses it by naming these numbers in pSrvHitFunc and
+# pCltHitFunc. 0 turns a side off, the default.
+#
+# The server runs a pSrvHitFunc number without checking that it exists:
+# with this plugin missing or calc6_srvhitfunc at 0, a row on the new
+# number crashes the game when the missile hits.
+
+[lf-calc6]
+
+# The new pSrvHitFunc. 61 to 70 are free in D2R 3.3.
+calc6_srvhitfunc = 61
+
+# The new pCltHitFunc. 66 to 80 are free in D2R 3.3.
+calc6_clthitfunc = 66
