@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "name": "Umon on all difficulties",
-  "description": "levels.txt umon1-25 feed champion and unique picks on Nightmare and Hell too, not only Normal.",
+  "name": "Umon on all difficulties, Normal variants on Normal",
+  "description": "Champions and uniques roll a umon slot on every difficulty, so monsters without a umon slot (goblins, corrupted zakarums) are never picked. Nightmare and Hell spawn that umon monster. Normal spawns the monster in the same slot of mon1-25 instead, which is the Normal variant. Keep mon N and umon N the same monster family in levels.txt, with goblins and zakarums after the last umon slot.",
   "patches": [
     {
-      "description": "MONSTERCHOOSE_GetPresetMonsterId 0x419E80: remove the jnz after cmp byte [pGame+104h],0 so bSpawnUMon=1 always picks from umon.",
-      "op": "nop",
-      "rva": "0x419EB7",
-      "size": 2,
-      "expected": "75 37"
+      "description": "MONSTERCHOOSE_GetPresetMonsterId 0x419E80, umon branch rewritten in place (64 bytes, no cave). The Normal-only check (cmp byte [pGame+104h],0 / jnz) before the branch is gone, so every difficulty rolls 0..umon count-1. After the roll, Normal subtracts 50 entries from the index: the levels.txt record holds mon at +3Eh and umon at +A2h, 50 words apart, so it reads mon[slot] instead of umon[slot].",
+      "op": "bytes",
+      "rva": "0x419EB0",
+      "expected": "80 BE 04 01 00 00 00 75 37 8B 93 C0 02 00 00 0F B6 8E 06 01 00 00 E8 D5 25 F1 FF 48 8B D8 0F B6 40 3D 84 C0 74 20 8B D0 48 8B CF E8 20 9C D3 FF 48 63 C8 0F BF 9C 4B A2 00 00 00 E9 06 01 00 00",
+      "bytes": "8B 93 C0 02 00 00 0F B6 8E 06 01 00 00 E8 DE 25 F1 FF 48 89 C3 0F B6 50 3D 85 D2 74 29 48 89 F9 E8 2B 9C D3 FF 80 BE 04 01 00 00 00 75 03 83 E8 32 48 98 0F BF 9C 43 A2 00 00 00 E9 06 01 00 00"
     }
   ]
 }
