@@ -1,0 +1,14 @@
+{
+	"version": 1,
+	"name": "HD nested prefab removal fix",
+	"description": "Fixes a use-after-free in D2R's HD entity code (crash at D2RLoader.exe+0x95F781 after 'BC_ASSERT: valid(entity)', entt registry.hpp:924). The game's EnTT 3.6 component pool releases a removed nested prefab in the middle of the removal. If that prefab has nested prefabs of its own, their removal runs inside the first one on the same pool, and another area's entity can be left holding a pointer to freed memory. The crash comes later, when that area unloads.",
+	"patches": [
+		{
+			"description": "Replaces swap_and_pop of the PrefabPlacementComponent pool (0x67CFD0..0x67D0A5, 214 bytes): move the last element into the freed slot, shrink the pool, and only then release the removed prefab, the order that EnTT 3.8 uses. Same prologue, epilogue and size; the unused tail is int3.",
+			"op": "bytes",
+			"rva": "0x0067CFD0",
+			"expected": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 4C 8B 41 40 4C 8B CA 49 C1 E1 04 48 8D 54 24 20 48 8B F1 49 8B 40 F0 48 89 44 24 20 49 8B 40 F8 48 89 44 24 28 33 C0 49 89 40 F0 49 89 40 F8 4C 03 49 38 49 8B C9 E8 56 62 FF FF 48 8B 46 40 BF FF FF FF FF 48 8B 58 F8 48 85 DB 74 2A 8B C7 F0 0F C1 43 08 83 F8 01 75 1E 48 8B 03 48 8B CB FF 50 10 8B C7 F0 0F C1 43 0C 83 F8 01 75 09 48 8B 03 48 8B CB FF 50 18 48 83 46 40 F0 48 8B 4C 24 28 48 85 C9 74 31 8B C7 F0 0F C1 41 08 83 F8 01 75 25 48 8B 5C 24 28 48 8B CB 48 8B 03 FF 50 10 F0 0F C1 7B 0C 8D 47 FF 85 C0 75 0B 48 8B 4C 24 28 48 8B 01 FF 50 18 48 8B 5C 24 40 48 8B 74 24 48 48 83 C4 30 5F C3",
+			"bytes": "48 89 5C 24 08 48 89 74 24 10 57 48 83 EC 30 48 C1 E2 04 48 03 51 38 4C 8B 41 40 48 8B 5A 08 41 0F 10 40 F0 0F 11 02 0F 57 C0 41 0F 11 40 F0 48 83 41 40 F0 48 85 DB 74 2D BF FF FF FF FF 89 F8 F0 0F C1 43 08 83 F8 01 75 1C 48 8B 03 48 89 D9 FF 50 10 F0 0F C1 7B 0C 83 FF 01 75 09 48 8B 03 48 89 D9 FF 50 18 48 8B 5C 24 40 48 8B 74 24 48 48 83 C4 30 5F C3 CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC"
+		}
+	]
+}

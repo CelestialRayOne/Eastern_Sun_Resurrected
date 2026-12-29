@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "Void Click Movement",
+  "description": "Clicking or holding outside the playable area (Palace Cellar, Arcane Sanctuary, any level with gaps between its rooms) moves the character toward the wall instead of being ignored.",
+  "patches": [
+    {
+      "description": "Click floor under a room, width: 10x the room size instead of 1.3x, so the cursor always hits it.",
+      "op": "bytes",
+      "rva": "0x7E6869",
+      "expected": "F3 0F 59 25 AF 23 58 01",
+      "bytes": "F3 0F 59 25 17 95 4D 01"
+    },
+    {
+      "description": "Click floor under a room, depth: 10x instead of 1.3x.",
+      "op": "bytes",
+      "rva": "0x7E6885",
+      "expected": "F3 0F 59 0D 93 23 58 01",
+      "bytes": "F3 0F 59 0D FB 94 4D 01"
+    },
+    {
+      "description": "Same factor for the 8 and 9 tile floors the game builds at startup.",
+      "op": "bytes",
+      "rva": "0x7E6CC3",
+      "expected": "F3 0F 10 3D 55 1F 58 01",
+      "bytes": "F3 0F 10 3D BD 90 4D 01"
+    },
+    {
+      "description": "Path planner: click-to-move (path type 7) no longer refuses a target that lies in no room, the same exemption controller movement (type 17) already has.",
+      "op": "bytes",
+      "rva": "0x340FF8",
+      "expected": "E8 B3 CF 04 00 48 89 45 D0 4C 39 6D C8 0F 84 4E 02 00 00 83 FF 11 74 09 48 85 C0 0F 84 40 02 00 00",
+      "bytes": "48 85 C9 0F 84 58 02 00 00 E8 AA CF 04 00 48 89 45 D0 83 FF 11 74 0A 83 FF 07 74 05 48 85 C0 74 E2"
+    }
+  ]
+}

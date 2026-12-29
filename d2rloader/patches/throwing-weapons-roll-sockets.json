@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Throwing weapons roll sockets",
+  "description": "Normal and superior throwing weapons roll sockets when they drop or are stocked by a vendor, with the same 33% chance and the same limits as every other weapon. The game's socket roll (0x441FC0) stops early for any stackable item, whatever its txt columns say. With this applied the columns decide: weapons.txt hasinv and gemsockets, itemtypes.txt MaxSockets, the item's size and the difficulty cap. Stackable items without hasinv (potions, quivers) still never roll sockets. Verified against the D2RLoader 1.4.2 image of D2R 3.3.",
+  "patches": [
+    {
+      "description": "Socket roll 0x441FC0: the call at 0x441FFC asks whether the item is stackable, and this jnz to 0x44219C leaves without rolling when it is. NOP the jump so stackable items carry on to the max sockets check right after it.",
+      "op": "nop",
+      "rva": "0x442003",
+      "expected": "0F 85 93 01 00 00",
+      "size": 6
+    }
+  ]
+}
